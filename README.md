@@ -15,6 +15,15 @@ Tidak perlu Node.js. Saat pertama dibuka perlu internet (editor Blockly dan huru
 Uji coba cepat: buka `http://localhost:8080/?semua=1` untuk membuka semua misi tanpa harus menyelesaikan yang sebelumnya.
 Untuk mengulang progres dari nol: di browser, hapus data situs localhost (atau di konsol: `localStorage.clear()`).
 
+## Mencoba di HP atau tablet (Wi-Fi yang sama)
+
+1. Tutup jendela server biasa kalau masih terbuka.
+2. Klik dua kali **`Jalankan KidiKode untuk HP.bat`**. Jendela hitam menampilkan alamat seperti `http://192.168.x.x:8080/`.
+3. Jika muncul peringatan Windows Firewall, pilih **Allow access**.
+4. Di HP yang tersambung ke Wi-Fi yang sama, buka alamat tadi di Chrome (Android) atau Safari (iPhone).
+
+Catatan: di HP, fitur pasang ke layar utama dan mode tanpa internet baru aktif setelah aplikasi di-hosting dengan HTTPS.
+
 ## Struktur
 
 | File | Isi |
