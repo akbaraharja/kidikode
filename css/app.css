@@ -215,3 +215,16 @@ body.sedang-jalan .kolom-blok::after { content: ""; position: absolute; inset: 0
   .tujuan { font-size: 15px; padding: 6px 10px; }
   .cerita-tujuan { font-size: 16px; }
 }
+/* Ketuk untuk menambah, tombol hapus blok terakhir */
+.tombol-hapus {
+  position: absolute; right: 16px; top: 12px; z-index: 20;
+  background: #fff; box-shadow: 0 5px 0 #D9C49A; font-size: 20px; padding: 8px 18px;
+}
+.saran-ketuk {
+  position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 20; margin: 0;
+  background: rgba(29,42,77,.75); color: #fff; font-weight: 700; font-size: 14px;
+  padding: 4px 12px; border-radius: 999px; pointer-events: none; white-space: nowrap;
+}
+.kk-blok-masuk { animation: blokMasuk .35s ease-out; }
+@keyframes blokMasuk { from { opacity: 0; } }
+@media (max-width: 820px) { .tombol-hapus { font-size: 16px; padding: 6px 12px; top: 8px; right: 10px; } }

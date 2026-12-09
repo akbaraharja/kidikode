@@ -107,8 +107,41 @@ window.KK = window.KK || {};
       hitungBlok();
       if (!berjalan) sembunyikanGelembung();
     });
+    // Ketuk blok di laci: blok langsung masuk ke akhir urutan (seret tetap bisa untuk menyisipkan).
+    ws.getFlyout().getWorkspace().addChangeListener(function (e) {
+      if (e.type !== Blockly.Events.CLICK || !e.blockId || berjalan) return;
+      const asal = ws.getFlyout().getWorkspace().getBlockById(e.blockId);
+      if (asal) tambahDiAkhir(asal.type);
+    });
     panggung = new KK.Panggung($('#panggung'));
     window.addEventListener('resize', function () { if (ws) Blockly.svgResize(ws); });
+  }
+
+  function blokTerakhir() {
+    let b = ws.getTopBlocks(false).find(function (x) { return x.type === 'kk_mulai'; });
+    while (b && b.getNextBlock()) b = b.getNextBlock();
+    return b;
+  }
+
+  function tambahDiAkhir(type) {
+    const ekor = blokTerakhir();
+    if (!ekor) return;
+    const baru = ws.newBlock(type);
+    baru.initSvg();
+    baru.render();
+    ekor.nextConnection.connect(baru.previousConnection);
+    KK.Suara.efek('klik');
+    const r = baru.getSvgRoot();
+    if (r) { r.classList.add('kk-blok-masuk'); setTimeout(function () { r.classList.remove('kk-blok-masuk'); }, 400); }
+    if (ws.scrollBoundsIntoView) ws.scrollBoundsIntoView(baru.getBoundingRectangle());
+  }
+
+  function hapusTerakhir() {
+    if (berjalan) return;
+    const ekor = blokTerakhir();
+    if (!ekor || ekor.type === 'kk_mulai') return;
+    ekor.dispose(false, true);
+    KK.Suara.efek('klik');
   }
 
   function hitungBlok() {
@@ -309,6 +342,7 @@ window.KK = window.KK || {};
   function pasangTombol() {
     $('#tombol-main').addEventListener('click', function () { KK.Suara.efek('klik'); location.hash = '#/peta'; });
     $('#tombol-jalankan').addEventListener('click', jalankan);
+    $('#tombol-hapus').addEventListener('click', hapusTerakhir);
     $('#tombol-ulang').addEventListener('click', function () {
       if (berjalan) return;
       KK.Suara.efek('klik'); sembunyikanGelembung(); bersihkanSorot(); panggung.reset();
