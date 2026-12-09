@@ -31,6 +31,8 @@
       <img class="piko-besar" src="aset/maskot/piko-semangat.svg" alt="Piko si robot">
       <p class="sambutan">Halo! Aku Piko. Bantu aku menyalakan Mercusuar Logika di seluruh Nusantara, yuk!</p>
       <button id="tombol-main" class="tombol tombol-besar">Ayo Main ▶</button>
+      <label class="pilih-suara">Suara Piko: <select id="pilih-suara"></select> <button id="coba-suara" class="tombol tombol-kedua tombol-kecil" type="button">Coba</button></label>
+      <p id="saran-edge" class="info-kecil" hidden>Untuk suara yang lebih alami, buka KidiKode di Microsoft Edge.</p>
       <p class="info-kecil">Koin: <b data-koin>0</b> · Bintang: <b data-bintang-total>0</b></p>
     </div>
   </section>
@@ -78,6 +80,7 @@
     </header>
     <main class="misi-isi">
       <div class="kolom-panggung">
+        <button id="tujuan" class="tujuan" aria-label="Dengar tujuan misi"><span class="tujuan-label">Tujuan</span> <span id="tujuan-teks"></span></button>
         <div class="panggung-wadah">
           <div id="panggung"></div>
           <div id="gelembung" class="gelembung" hidden></div>
@@ -100,6 +103,7 @@
       <img class="dialog-maskot" src="aset/maskot/cilo-kancil.svg" alt="">
       <h2 id="cerita-judul"></h2>
       <p id="cerita-teks" class="cerita-teks"></p>
+      <p class="cerita-tujuan"><span class="tujuan-label">Tujuan</span> <span id="cerita-tujuan"></span></p>
       <div id="cerita-blok-baru" class="blok-baru"></div>
       <button id="tombol-ayo" class="tombol tombol-besar">Ayo! ▶</button>
     </div>

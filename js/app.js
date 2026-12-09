@@ -137,6 +137,8 @@ window.KK = window.KK || {};
     gagal = 0; pakaiPetunjuk = false; berjalan = false;
     $('#judul-misi').textContent = misi.no + '. ' + misi.judul;
     $('#jenis-misi').textContent = misi.jenis;
+    $('#tujuan-teks').textContent = misi.tujuanTeks;
+    $('#cerita-tujuan').textContent = misi.tujuanTeks;
     sembunyikanGelembung();
 
     ws.updateToolbox({ kind: 'flyoutToolbox', contents: misi.blok.map(function (t) { return { kind: 'block', type: t }; }) });
@@ -180,7 +182,7 @@ window.KK = window.KK || {};
       });
     }
     d.hidden = false;
-    KK.Suara.ucap(misi.cerita);
+    KK.Suara.ucap(misi.cerita + ' Tujuannya: ' + misi.tujuanTeks);
   }
 
   function gelembung(teks, jenis) {
@@ -311,7 +313,9 @@ window.KK = window.KK || {};
       if (berjalan) return;
       KK.Suara.efek('klik'); sembunyikanGelembung(); bersihkanSorot(); panggung.reset();
     });
-    $('#tombol-dengar').addEventListener('click', function () { KK.Suara.ucap(misi.cerita); });
+    $('#tombol-dengar').addEventListener('click', function () { KK.Suara.ucap(misi.cerita + ' Tujuannya: ' + misi.tujuanTeks); });
+    $('#tujuan').addEventListener('click', function () { KK.Suara.ucap(misi.tujuanTeks); });
+    pasangPilihSuara();
     $('#tombol-ayo').addEventListener('click', function () {
       KK.Suara.efek('klik'); $('#dialog-cerita').hidden = true; Blockly.svgResize(ws);
     });
@@ -324,6 +328,38 @@ window.KK = window.KK || {};
       t.addEventListener('click', function () { KK.Suara.atur(!KK.Suara.aktif); document.querySelectorAll('.tombol-suara').forEach(function (x) { x.textContent = KK.Suara.aktif ? '🔊' : '🔈'; }); });
     });
     $('#lambat').addEventListener('change', function (e) { if (panggung) panggung.kecepatan = e.target.checked ? 800 : 450; });
+  }
+
+  // ---------- Pilihan suara narator ----------
+  function pasangPilihSuara() {
+    const sel = $('#pilih-suara');
+    function isi() {
+      const daftar = KK.Suara.daftar();
+      sel.innerHTML = '';
+      if (!daftar.length) {
+        sel.innerHTML = '<option>Tidak ada suara Indonesia</option>';
+        sel.disabled = true;
+      } else {
+        sel.disabled = false;
+        daftar.forEach(function (v) {
+          const o = document.createElement('option');
+          o.value = v.name;
+          o.textContent = v.name.replace(/^Microsoft\s+/, '').replace(/\s*-\s*Indonesian.*$/i, '');
+          if (KK.Suara.dipakai && KK.Suara.dipakai.name === v.name) o.selected = true;
+          sel.appendChild(o);
+        });
+      }
+      $('#saran-edge').hidden = KK.Suara.adaSuaraAlami();
+    }
+    isi();
+    KK.Suara.saatBerubah(isi);
+    sel.addEventListener('change', function () {
+      KK.Suara.pilih(sel.value);
+      KK.Suara.ucap('Halo! Aku Piko. Ayo belajar coding bersama!');
+    });
+    $('#coba-suara').addEventListener('click', function () {
+      KK.Suara.ucap('Halo! Aku Piko. Ayo belajar coding bersama!');
+    });
   }
 
   // ---------- Mulai ----------

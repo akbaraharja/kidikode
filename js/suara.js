@@ -1,20 +1,40 @@
-/* KidiKode — Suara: narasi bahasa Indonesia (suara bawaan perangkat) dan efek bunyi sederhana. */
+/* KidiKode — Suara: narasi bahasa Indonesia dan efek bunyi sederhana.
+ * Narasi memakai suara perangkat. Suara "Natural/Online" (Microsoft Edge) dan Google
+ * didahulukan karena jauh lebih alami daripada suara Windows lama.
+ */
 window.KK = window.KK || {};
 
 KK.Suara = (function () {
+  const KUNCI_SUARA = 'kidikode.suaraNarator';
   let ctx = null;
-  let suaraId = null;
+  let suaraDipakai = null;
   let aktif = localStorage.getItem('kidikode.suara') !== 'mati';
+  const pendengar = [];
+
+  function daftarIndonesia() {
+    if (!('speechSynthesis' in window)) return [];
+    return speechSynthesis.getVoices().filter(function (v) { return /^id([-_]|$)/i.test(v.lang); });
+  }
+
+  function nilai(v) {
+    if (/natural|neural/i.test(v.name)) return 3;
+    if (/online|google/i.test(v.name)) return 2;
+    return 1;
+  }
+
+  function urutkan(daftar) {
+    return daftar.slice().sort(function (a, b) { return nilai(b) - nilai(a); });
+  }
 
   function pilihSuara() {
-    if (!('speechSynthesis' in window)) return;
-    const semua = speechSynthesis.getVoices();
-    suaraId = semua.find(function (v) { return /^id/i.test(v.lang) && /google|natural|online/i.test(v.name); }) ||
-      semua.find(function (v) { return /^id/i.test(v.lang); }) || null;
+    const daftar = urutkan(daftarIndonesia());
+    const simpanan = localStorage.getItem(KUNCI_SUARA);
+    suaraDipakai = daftar.find(function (v) { return v.name === simpanan; }) || daftar[0] || null;
+    pendengar.forEach(function (f) { f(); });
   }
   if ('speechSynthesis' in window) {
     pilihSuara();
-    speechSynthesis.onvoiceschanged = pilihSuara;
+    speechSynthesis.addEventListener('voiceschanged', pilihSuara);
   }
 
   function audio() {
@@ -48,15 +68,25 @@ KK.Suara = (function () {
       localStorage.setItem('kidikode.suara', nyala ? 'nyala' : 'mati');
       if (!nyala && 'speechSynthesis' in window) speechSynthesis.cancel();
     },
-    adaNarator: function () { return !!suaraId; },
+    /** Daftar suara Indonesia di perangkat ini, yang paling alami lebih dulu. */
+    daftar: function () { return urutkan(daftarIndonesia()); },
+    get dipakai() { return suaraDipakai; },
+    adaSuaraAlami: function () { return daftarIndonesia().some(function (v) { return nilai(v) >= 2; }); },
+    pilih: function (nama) {
+      localStorage.setItem(KUNCI_SUARA, nama);
+      pilihSuara();
+    },
+    saatBerubah: function (f) { pendengar.push(f); },
     ucap: function (teks) {
       if (!aktif || !('speechSynthesis' in window)) return;
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(teks);
       u.lang = 'id-ID';
-      if (suaraId) u.voice = suaraId;
-      u.rate = 0.92;
-      u.pitch = 1.15;
+      if (suaraDipakai) u.voice = suaraDipakai;
+      // Suara alami sudah ekspresif; suara lama dibuat sedikit lebih pelan dan tinggi agar ramah anak.
+      const alami = suaraDipakai && nilai(suaraDipakai) >= 2;
+      u.rate = alami ? 0.95 : 0.9;
+      u.pitch = alami ? 1.05 : 1.15;
       speechSynthesis.speak(u);
     },
     diam: function () { if ('speechSynthesis' in window) speechSynthesis.cancel(); },

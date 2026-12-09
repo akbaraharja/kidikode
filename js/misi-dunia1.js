@@ -19,6 +19,7 @@ KK.DUNIA1 = {
   misi: [
     {
       no: 1, judul: 'Langkah Pertama', jenis: 'Jalan',
+      tujuanTeks: 'Bawa Piko ke rambutan. Pakai blok panah kanan.',
       cerita: 'Cilo lapar! Bawa Piko ke rambutan.',
       petunjuk: 'Pasang blok panah kanan di bawah Mulai, satu blok untuk satu langkah. Hitung kotaknya ya!',
       lebar: 5, tinggi: 3,
@@ -34,6 +35,7 @@ KK.DUNIA1 = {
     },
     {
       no: 2, judul: 'Naik ke Bukit', jenis: 'Jalan',
+      tujuanTeks: 'Bawa Piko naik ke rambutan di atas bukit. Jalan ke kanan, lalu ke atas.',
       cerita: 'Rambutannya di atas bukit. Ayo naik!',
       petunjuk: 'Jalan ke kanan dulu, baru naik ke atas.',
       lebar: 4, tinggi: 4,
@@ -49,6 +51,7 @@ KK.DUNIA1 = {
     },
     {
       no: 3, judul: 'Turun ke Sawah', jenis: 'Jalan',
+      tujuanTeks: 'Antar Piko ke Pak Tani di sawah. Hindari pohon.',
       cerita: 'Pak Tani menunggu di sawah. Antar Piko ke sana!',
       petunjuk: 'Kanan satu kali, lalu turun ke bawah tiga kali, lalu kanan lagi.',
       lebar: 4, tinggi: 4,
@@ -64,6 +67,7 @@ KK.DUNIA1 = {
     },
     {
       no: 4, judul: 'Pulang ke Rumah Cilo', jenis: 'Jalan',
+      tujuanTeks: 'Bawa Piko ke rumah joglo Cilo. Pakai panah kiri dan atas.',
       cerita: 'Antar Cilo pulang ke rumah joglo.',
       petunjuk: 'Rumah Cilo ada di sebelah kiri. Pakai panah kiri, lalu naik satu kali.',
       lebar: 4, tinggi: 3,
@@ -79,6 +83,7 @@ KK.DUNIA1 = {
     },
     {
       no: 5, judul: 'Langkah Tertukar', jenis: 'Debug',
+      tujuanTeks: 'Program Piko salah urutan. Pindahkan satu blok supaya Piko sampai ke Cilo tanpa menabrak pohon.',
       cerita: 'Aduh, langkah Piko tertukar! Pindahkan satu blok supaya Piko sampai ke Cilo.',
       petunjuk: 'Tekan Jalankan dan lihat di mana Piko menabrak. Blok mana yang harus dipindah?',
       lebar: 4, tinggi: 3,
@@ -96,6 +101,7 @@ KK.DUNIA1 = {
     },
     {
       no: 6, judul: 'Panen Rambutan', jenis: 'Jalan',
+      tujuanTeks: 'Petik 2 rambutan dengan blok tangan, lalu bawa Piko ke keranjang.',
       cerita: 'Petik dua rambutan, lalu bawa ke keranjang.',
       petunjuk: 'Saat Piko berdiri di atas rambutan, pasang blok tangan untuk memetiknya.',
       lebar: 5, tinggi: 3,
@@ -115,6 +121,7 @@ KK.DUNIA1 = {
     },
     {
       no: 7, judul: 'Melukis Batik', jenis: 'Kuas',
+      tujuanTeks: 'Pasang blok kuas, lalu warnai semua 6 kotak bertitik. Jangan warnai kotak lain.',
       cerita: 'Bantu Cilo melukis kain batik. Warnai semua kotak bertitik!',
       petunjuk: 'Pasang blok kuas paling atas. Setelah itu, setiap kotak yang Piko lewati akan berwarna.',
       lebar: 4, tinggi: 3,
@@ -131,6 +138,7 @@ KK.DUNIA1 = {
     },
     {
       no: 8, judul: 'Hindari Kubangan', jenis: 'Jalan',
+      tujuanTeks: 'Bawa Piko ke Cilo tanpa masuk kubangan lumpur. Cari jalan terpendek.',
       cerita: 'Jangan sampai Piko kotor! Cari jalan ke Cilo tanpa masuk kubangan.',
       petunjuk: 'Ada jalan yang pendek di pinggir. Coba lewat atas dulu.',
       lebar: 4, tinggi: 4,
@@ -146,6 +154,7 @@ KK.DUNIA1 = {
     },
     {
       no: 9, judul: 'Membuat Teh untuk Cilo', jenis: 'Teka-teki urutan',
+      tujuanTeks: 'Susun 4 kartu langkah membuat teh dengan urutan yang benar.',
       cerita: 'Cilo mau teh. Urutkan langkahnya!',
       petunjuk: 'Pertama ambil gelas dulu. Teh dan air masuk ke gelas, baru diaduk.',
       urutan: ['kk_kartu_gelas', 'kk_kartu_teh', 'kk_kartu_air', 'kk_kartu_aduk'],
@@ -157,6 +166,7 @@ KK.DUNIA1 = {
     },
     {
       no: 10, judul: 'Bos: Nyalakan Mercusuar Jawa', jenis: 'Bos',
+      tujuanTeks: 'Ambil 3 batu cahaya, hindari kubangan, lalu bawa Piko ke mercusuar.',
       cerita: 'Kumpulkan tiga batu cahaya, lalu nyalakan mercusuar!',
       petunjuk: 'Ambil batu cahaya satu per satu. Hindari kubangan, lalu pergi ke mercusuar di pojok.',
       lebar: 5, tinggi: 5,
