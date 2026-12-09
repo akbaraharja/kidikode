@@ -160,11 +160,34 @@ window.KK = window.KK || {};
   let ws = null, panggung = null, misi = null;
   let gagal = 0, pakaiPetunjuk = false, berjalan = false;
 
+  const layarHp = window.matchMedia('(max-width: 599px)');
+  let modeHp = null;
+
   function pasangWorkspace() {
     if (ws) return;
     KK.daftarBlok();
+    buatWorkspace();
+    panggung = new KK.Panggung($('#panggung'));
+    window.addEventListener('resize', function () { if (ws) Blockly.svgResize(ws); });
+    // Lebar layar melewati batas HP/komputer (mis. HP diputar): bangun ulang area blok, program tetap.
+    layarHp.addEventListener('change', function () {
+      if (!ws || modeHp === layarHp.matches) return;
+      const simpan = Blockly.serialization.workspaces.save(ws);
+      ws.dispose();
+      buatWorkspace();
+      if (misi) ws.updateToolbox(isiLaci());
+      Blockly.serialization.workspaces.load(simpan, ws);
+      setTimeout(function () { Blockly.svgResize(ws); ws.scroll(0, 0); }, 30);
+    });
+  }
+
+  function isiLaci() {
+    return { kind: 'flyoutToolbox', contents: misi.blok.map(function (t) { return { kind: 'block', type: t }; }) };
+  }
+
+  function buatWorkspace() {
     // Di HP: laci blok berjajar mendatar di atas, blok lebih kecil, tanpa tombol zoom/tong sampah.
-    const hp = window.innerWidth < 600;
+    const hp = modeHp = layarHp.matches;
     document.body.classList.toggle('mode-hp', hp);
     ws = Blockly.inject('area-blok', {
       toolbox: { kind: 'flyoutToolbox', contents: [] },
@@ -175,7 +198,7 @@ window.KK = window.KK || {};
       theme: KK.temaBlockly(),
       trashcan: !hp,
       sounds: false,
-      zoom: { startScale: hp ? 0.9 : 1.4, controls: !hp, wheel: false, pinch: true, minScale: 0.6, maxScale: 1.8 },
+      zoom: { startScale: hp ? 0.75 : 1.4, controls: !hp, wheel: false, pinch: true, minScale: 0.6, maxScale: 1.8 },
       move: { scrollbars: true, drag: true, wheel: true },
       grid: { spacing: 40, length: 3, colour: '#EADBB8', snap: false }
     });
@@ -191,8 +214,6 @@ window.KK = window.KK || {};
       const asal = ws.getFlyout().getWorkspace().getBlockById(e.blockId);
       if (asal) tambahDiAkhir(asal.type);
     });
-    panggung = new KK.Panggung($('#panggung'));
-    window.addEventListener('resize', function () { if (ws) Blockly.svgResize(ws); });
   }
 
   function blokTerakhir() {
@@ -254,7 +275,7 @@ window.KK = window.KK || {};
     $('#cerita-tujuan').textContent = misi.tujuanTeks;
     sembunyikanGelembung();
 
-    ws.updateToolbox({ kind: 'flyoutToolbox', contents: misi.blok.map(function (t) { return { kind: 'block', type: t }; }) });
+    ws.updateToolbox(isiLaci());
     ws.clear();
     const susunan = { type: 'kk_mulai', x: 30, y: 30, deletable: false };
     if (misi.programAwal) {
