@@ -91,22 +91,79 @@ window.KK = window.KK || {};
     }
   };
 
+  // Peta tegak untuk layar HP. Ukuran 600 x 1000.
+  function kompas(sudut) {
+    return '<g transform="translate(530 80) rotate(' + sudut + ')" font-family="Baloo 2, sans-serif" font-weight="800">' +
+      '<circle r="38" fill="rgba(255,255,255,.25)" stroke="#fff" stroke-width="3"/>' +
+      '<path d="M0 -30 L9 0 L0 6 L-9 0z" fill="#E8603C"/><path d="M0 30 L9 0 L0 6 L-9 0z" fill="#fff"/>' +
+      '<text y="-46" text-anchor="middle" font-size="22" fill="#fff" transform="rotate(' + (-sudut) + ' 0 -54)">U</text></g>';
+  }
+  function gunung(x, y) { return '<path d="M' + (x - 34) + ' ' + y + ' l34 -46 l34 46z" fill="#3D7F4E"/><path d="M' + (x - 10) + ' ' + (y - 32) + ' l10 -14 l10 14 l-10 5z" fill="#fff" opacity=".85"/>'; }
+  function pohon(x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '"/>'; }
+  const JAWA_PUTAR = 'matrix(0 0.96 -1 0 620 20)'; // pulau Jawa diputar tegak: barat di atas, utara ke kanan
+  const PETA_TEGAK = {
+    jawa: {
+      putar: JAWA_PUTAR,
+      titik: function (p) { return [620 - p[1], 0.96 * p[0] + 20]; },
+      hiasan: '<g fill="#3FAE5A">' + pohon(290, 250, 22) + pohon(330, 558, 18) + pohon(380, 807, 20) + pohon(180, 385, 16) + '</g>' +
+        gunung(250, 680) + kompas(90) +
+        '<text x="40" y="560" transform="rotate(-90 40 560)" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="34" fill="rgba(255,255,255,.75)" letter-spacing="8">PULAU JAWA</text>',
+      sahabat: { left: '3%', bottom: '2%', width: '20%' }
+    },
+    sumatra: {
+      pasir: 'M60 60 C110 15 190 40 230 110 C290 210 360 300 430 390 C500 470 540 560 560 680 C580 780 590 880 545 950 C500 985 455 950 430 900 C380 800 320 700 250 590 C180 480 120 360 80 250 C50 170 30 100 60 60z',
+      darat: 'M80 75 C120 45 180 65 215 125 C275 222 345 312 415 400 C480 478 518 565 537 682 C556 780 562 872 530 928 C500 955 470 935 452 892 C402 793 342 692 272 582 C202 472 145 355 105 248 C78 175 60 108 80 75z',
+      titik: [[110, 105], [205, 175], [165, 280], [290, 335], [245, 445], [380, 495], [345, 605], [478, 655], [440, 770], [505, 880]],
+      hiasan: '<g fill="#24704A">' + pohon(150, 150, 20) + pohon(250, 250, 16) + pohon(330, 420, 22) + pohon(300, 520, 18) + pohon(420, 560, 20) + pohon(500, 590, 16) + pohon(390, 690, 18) + pohon(500, 760, 22) + pohon(480, 930, 14) + '</g>' +
+        gunung(150, 345) + gunung(235, 560) + gunung(330, 720) + gunung(435, 870) +
+        '<g transform="rotate(50 262 236)"><ellipse cx="262" cy="236" rx="34" ry="18" fill="#2C7DA0" stroke="#BDE7FA" stroke-width="4"/><ellipse cx="262" cy="236" rx="12" ry="7" fill="#4FA36B"/></g>' +
+        '<path d="M292 232 L350 222" stroke="#fff" stroke-width="3" stroke-dasharray="4 5"/>' +
+        '<text x="355" y="214" font-family="Nunito, sans-serif" font-weight="800" font-size="22" fill="#fff">Danau</text><text x="355" y="238" font-family="Nunito, sans-serif" font-weight="800" font-size="22" fill="#fff">Toba</text>' +
+        kompas(0) +
+        '<text x="100" y="660" transform="rotate(62 100 660)" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="34" fill="rgba(255,255,255,.75)" letter-spacing="8">PULAU SUMATRA</text>',
+      sahabat: { left: '3%', bottom: '2%', width: '20%' }
+    }
+  };
+  const layarTegak = window.matchMedia('(max-aspect-ratio: 3/4)');
+  layarTegak.addEventListener('change', function () { if (!$('#layar-peta').hidden) bukaPeta(); });
+  window.addEventListener('resize', ukurPeta);
+
+  function ukurPeta() {
+    const peta = $('.peta'), wadah = $('.peta-wadah');
+    if (!peta || $('#layar-peta').hidden) return;
+    const r = Number(peta.dataset.rasio || 1000 / 520);
+    const w = wadah.clientWidth - 24, h = wadah.clientHeight - 24;
+    peta.style.width = Math.max(200, Math.min(w, h * r, 1100)) + 'px';
+  }
+
   function bukaPeta() {
     tampil('layar-peta');
     perbaruiKoin();
-    const TITIK = DUNIA.titik;
-    const bentuk = BENTUK_PULAU[DUNIA.tema];
+    const datar = BENTUK_PULAU[DUNIA.tema];
+    const tegak = layarTegak.matches ? PETA_TEGAK[DUNIA.tema] : null;
+    const L = tegak ? 600 : 1000, T = tegak ? 1000 : 520;
+    const TITIK = !tegak ? DUNIA.titik : (typeof tegak.titik === 'function' ? DUNIA.titik.map(tegak.titik) : tegak.titik);
     $('#peta-judul').textContent = 'Dunia ' + DUNIA.no + ' · ' + DUNIA.nama;
     $('#peta-subjudul').textContent = DUNIA.subjudul;
-    $('#pulau-pasir').setAttribute('d', bentuk.pasir);
-    $('#pulau-darat').setAttribute('d', bentuk.darat);
-    $('#pulau-darat').setAttribute('fill', bentuk.warnaDarat);
-    $('#peta-hiasan').innerHTML = bentuk.hiasan;
-    $('#laut-atas').setAttribute('stop-color', bentuk.laut[0]);
-    $('#laut-bawah').setAttribute('stop-color', bentuk.laut[1]);
+    $('.peta-latar').setAttribute('viewBox', '0 0 ' + L + ' ' + T);
+    $('.peta-latar rect').setAttribute('width', L);
+    $('.peta-latar rect').setAttribute('height', T);
+    $('.peta').dataset.rasio = L / T;
+    $('.peta').style.aspectRatio = L + ' / ' + T;
+    const putar = tegak && tegak.putar ? tegak.putar : '';
+    $('#pulau-pasir').setAttribute('d', tegak && tegak.pasir || datar.pasir);
+    $('#pulau-darat').setAttribute('d', tegak && tegak.darat || datar.darat);
+    ['#pulau-pasir', '#pulau-darat'].forEach(function (s) { if (putar) $(s).setAttribute('transform', putar); else $(s).removeAttribute('transform'); });
+    $('#pulau-darat').setAttribute('fill', datar.warnaDarat);
+    $('#peta-hiasan').innerHTML = tegak ? tegak.hiasan : datar.hiasan;
+    $('#laut-atas').setAttribute('stop-color', datar.laut[0]);
+    $('#laut-bawah').setAttribute('stop-color', datar.laut[1]);
     $('#peta-sahabat-gambar').src = 'aset/maskot/' + (DUNIA.sahabat === 'cilo' ? 'cilo-kancil' : 'gabo-orangutan') + '.svg';
     $('#peta-sahabat-nama').textContent = DUNIA.sahabatNama;
-    $('#peta-sahabat').classList.toggle('kiri', DUNIA.tema === 'sumatra');
+    const sahabat = $('#peta-sahabat');
+    sahabat.removeAttribute('style');
+    sahabat.classList.toggle('kiri', !tegak && DUNIA.tema === 'sumatra');
+    if (tegak) Object.assign(sahabat.style, tegak.sahabat);
     // pilihan dunia
     const pilihan = $('#pilih-dunia');
     pilihan.innerHTML = '';
@@ -130,9 +187,12 @@ window.KK = window.KK || {};
     let jalur = 'M' + TITIK[0].join(' ');
     for (let i = 1; i < TITIK.length; i++) {
       const a = TITIK[i - 1], b = TITIK[i];
-      jalur += ' Q' + ((a[0] + b[0]) / 2) + ' ' + (Math.min(a[1], b[1]) - 50) + ' ' + b.join(' ');
+      // titik kendali digeser tegak lurus dari garis a-b supaya jalurnya melengkung
+      const dx = b[0] - a[0], dy = b[1] - a[1], p = Math.hypot(dx, dy) || 1, g = tegak ? 28 : 50;
+      jalur += ' Q' + Math.round((a[0] + b[0]) / 2 + dy / p * g * (dx >= 0 ? 1 : -1)) + ' ' + Math.round((a[1] + b[1]) / 2 - Math.abs(dx) / p * g) + ' ' + b.join(' ');
     }
     $('#peta-jalur').setAttribute('d', jalur);
+    ukurPeta();
 
     let berikut = null;
     DUNIA.misi.forEach(function (m, i) {
@@ -141,8 +201,8 @@ window.KK = window.KK || {};
       if (buka && !b && berikut === null) berikut = m.no;
       const tombol = document.createElement('button');
       tombol.className = 'titik-misi' + (buka ? '' : ' terkunci') + (b ? ' selesai' : '') + (m.jenis === 'Bos' ? ' bos' : '');
-      tombol.style.left = (TITIK[i][0] / 10) + '%';
-      tombol.style.top = (TITIK[i][1] / 5.2) + '%';
+      tombol.style.left = (TITIK[i][0] / L * 100) + '%';
+      tombol.style.top = (TITIK[i][1] / T * 100) + '%';
       tombol.setAttribute('aria-label', 'Misi ' + m.no + ': ' + m.judul + (buka ? '' : ' (terkunci)'));
       tombol.innerHTML =
         '<span class="nomor">' + (buka ? (m.jenis === 'Bos' ? '★' : m.no) : '🔒') + '</span>' +
