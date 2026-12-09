@@ -3,7 +3,7 @@
 Aplikasi web (PWA) belajar coding dengan blok susun (Blockly) berbahasa Indonesia untuk anak 5–14 tahun.
 Tema Petualangan Nusantara: Piko si robot menyalakan Mercusuar Logika di tiap pulau.
 
-Tahap sekarang: kerangka aplikasi + kategori Dasar, **Dunia 1 Pulau Jawa (10 misi)**, untuk uji coba dengan anak.
+Tahap sekarang: kategori Dasar, **Dunia 1 Pulau Jawa** (urutan langkah) dan **Dunia 2 Pulau Sumatra** (arah dan belok), masing-masing 10 misi. Dunia 2 terbuka setelah Misi Bos Dunia 1 selesai.
 
 ## Menjalankan di komputer
 
@@ -20,7 +20,7 @@ Untuk mengulang progres dari nol: di browser, hapus data situs localhost (atau d
 | File | Isi |
 | --- | --- |
 | `index.html` | Tiga layar: beranda, peta Dunia 1, layar misi, serta dialog cerita dan hasil |
-| `js/misi-dunia1.js` | Data 10 misi Dunia 1 (peta, benda, blok tersedia, target bintang) |
+| `js/misi-dunia1.js`, `js/misi-dunia2.js` | Data misi per dunia (peta, benda, blok tersedia, target bintang, tujuan tertulis) |
 | `js/blok.js` | Blok Blockly berikon (panah, ambil, kuas, kartu teh) dan tema |
 | `js/mesin.js` | Menjalankan program di atas peta, memeriksa misi, dan pencari jalan terpendek |
 | `js/panggung.js` | Menggambar peta dan menganimasikan Piko |

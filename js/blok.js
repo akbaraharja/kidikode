@@ -50,6 +50,16 @@ window.KK = window.KK || {};
       '<path d="M34 6L27 34" stroke="#90A4AE" stroke-width="4" stroke-linecap="round"/>' +
       '<path d="M21 30c4 4 10 4 14 0" stroke="#FFF7E8" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>')
   };
+  // Dunia 2: maju (jejak kaki) dan belok (panah melengkung)
+  IKON.maju = uri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><g fill="#fff">' +
+    '<ellipse cx="17" cy="30" rx="6" ry="9"/><circle cx="12" cy="18" r="2.6"/><circle cx="16.5" cy="16" r="2.6"/><circle cx="21.5" cy="17" r="2.6"/>' +
+    '<ellipse cx="32" cy="20" rx="6" ry="9"/><circle cx="27" cy="8" r="2.6"/><circle cx="31.5" cy="6" r="2.6"/><circle cx="36.5" cy="7" r="2.6"/></g></svg>');
+  IKON.belokKiri = uri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">' +
+    '<path d="M36 40V24a10 10 0 0 0-10-10H12" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/>' +
+    '<path d="M19 5l-9 9 9 9" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>');
+  IKON.belokKanan = uri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">' +
+    '<path d="M12 40V24a10 10 0 0 1 10-10h14" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/>' +
+    '<path d="M29 5l9 9-9 9" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>');
   KK.IKON = IKON;
 
   function blokIkon(type, ikon, label, warna, tooltip, ukuran) {
@@ -86,6 +96,9 @@ window.KK = window.KK || {};
       blokIkon('kk_kiri', IKON.kiri, 'kiri', WARNA.gerak, 'Piko jalan 1 kotak ke kiri'),
       blokIkon('kk_atas', IKON.atas, 'atas', WARNA.gerak, 'Piko jalan 1 kotak ke atas'),
       blokIkon('kk_bawah', IKON.bawah, 'bawah', WARNA.gerak, 'Piko jalan 1 kotak ke bawah'),
+      blokIkon('kk_maju', IKON.maju, 'maju', WARNA.gerak, 'Piko maju 1 kotak ke arah wajahnya'),
+      blokIkon('kk_belok_kiri', IKON.belokKiri, 'belok kiri', WARNA.gerak, 'Piko berputar seperempat putaran ke kirinya'),
+      blokIkon('kk_belok_kanan', IKON.belokKanan, 'belok kanan', WARNA.gerak, 'Piko berputar seperempat putaran ke kanannya'),
       blokIkon('kk_ambil', IKON.tangan, 'ambil', WARNA.gerak, 'Piko memungut benda di kotaknya'),
       blokIkon('kk_kuas', IKON.kuas, 'kuas', WARNA.gerak, 'Piko memegang kuas: kotak yang dilewati jadi berwarna'),
       blokIkon('kk_kartu_gelas', IKON.gelas, 'ambil gelas', WARNA.kartu, 'Ambil gelas', 52),
@@ -97,8 +110,18 @@ window.KK = window.KK || {};
 
   KK.NAMA_BLOK = {
     kk_kanan: 'panah kanan', kk_kiri: 'panah kiri', kk_atas: 'panah atas', kk_bawah: 'panah bawah',
+    kk_maju: 'maju', kk_belok_kiri: 'belok kiri', kk_belok_kanan: 'belok kanan',
     kk_ambil: 'tangan (ambil)', kk_kuas: 'kuas',
     kk_kartu_gelas: 'ambil gelas', kk_kartu_teh: 'masukkan teh', kk_kartu_air: 'tuang air', kk_kartu_aduk: 'aduk'
+  };
+
+  KK.ikonBlok = function (type) {
+    const peta = {
+      kk_kanan: 'kanan', kk_kiri: 'kiri', kk_atas: 'atas', kk_bawah: 'bawah', kk_ambil: 'tangan', kk_kuas: 'kuas',
+      kk_maju: 'maju', kk_belok_kiri: 'belokKiri', kk_belok_kanan: 'belokKanan',
+      kk_kartu_gelas: 'gelas', kk_kartu_teh: 'teh', kk_kartu_air: 'air', kk_kartu_aduk: 'aduk'
+    };
+    return IKON[peta[type]];
   };
 
   KK.temaBlockly = function () {

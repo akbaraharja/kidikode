@@ -13,9 +13,16 @@ window.KK = window.KK || {};
 
 KK.DUNIA1 = {
   id: 'd1',
+  no: 1,
   nama: 'Pulau Jawa',
+  pulau: 'Jawa',
   konsep: 'Urutan langkah',
   sahabat: 'cilo',
+  sahabatNama: 'Cilo si Kancil',
+  subjudul: 'Urutan langkah bersama Cilo si Kancil',
+  tema: 'jawa',
+  // posisi titik misi di peta (bingkai 1000 x 520)
+  titik: [[90, 430], [190, 360], [300, 410], [400, 330], [500, 390], [600, 310], [700, 370], [790, 290], [880, 350], [930, 200]],
   misi: [
     {
       no: 1, judul: 'Langkah Pertama', jenis: 'Jalan',

@@ -60,8 +60,33 @@ window.KK = window.KK || {};
       '<g><path d="M14 56c0-14 18-18 30-16c10-6 30-4 38 6c8 8 2 22-12 22c-10 6-34 6-44 0c-10-2-12-6-12-12z" fill="#7A5230"/>' +
       '<ellipse cx="40" cy="54" rx="10" ry="4" fill="#9C6B41"/><ellipse cx="64" cy="58" rx="7" ry="3" fill="#9C6B41"/>' +
       '<circle cx="54" cy="48" r="3" fill="#9C6B41"/></g>',
+    pisang:
+      '<g><path d="M48 88 L52 40" stroke="#8D6E3F" stroke-width="8" stroke-linecap="round"/>' +
+      '<path d="M50 42 C30 26 14 30 8 40 C22 36 34 38 50 46z" fill="#3FAE5A"/><path d="M50 42 C70 24 86 28 92 38 C78 34 66 38 50 46z" fill="#2E8B57"/>' +
+      '<path d="M50 40 C44 20 50 8 58 4 C56 18 56 28 52 42z" fill="#5CC46E"/>' +
+      '<g fill="#FFD54F" stroke="#E0A21F" stroke-width="1.5"><path d="M54 50c6 2 10 8 10 16c-4-4-8-8-12-10z"/><path d="M50 52c4 4 6 10 4 18c-3-5-6-10-7-15z"/><path d="M57 48c7 0 12 4 14 10c-5-2-10-4-15-5z"/></g></g>',
+    durian:
+      '<g><circle cx="50" cy="56" r="22" fill="#9CCC65" stroke="#689F38" stroke-width="3"/>' +
+      '<g fill="#689F38">' + [0, 45, 90, 135, 180, 225, 270, 315].map(function (a) {
+        const r = a * Math.PI / 180; return '<path d="M' + (50 + Math.cos(r) * 18) + ' ' + (56 + Math.sin(r) * 18) + 'l' + (Math.cos(r) * 9) + ' ' + (Math.sin(r) * 9) + 'l' + (Math.cos(r + 0.6) * -6) + ' ' + (Math.sin(r + 0.6) * -6) + 'z"/>';
+      }).join('') + '</g><path d="M50 34v-10" stroke="#6B4226" stroke-width="5" stroke-linecap="round"/></g>',
+    kopi:
+      '<g><circle cx="50" cy="50" r="28" fill="#FFF7E8" opacity=".55"/>' +
+      '<g transform="rotate(-20 50 50)"><ellipse cx="40" cy="52" rx="11" ry="15" fill="#6B4226"/><path d="M40 39c-4 8 4 18 0 26" stroke="#3E2414" stroke-width="3" fill="none"/></g>' +
+      '<g transform="rotate(20 50 50)"><ellipse cx="62" cy="50" rx="11" ry="15" fill="#8D5A2B"/><path d="M62 37c-4 8 4 18 0 26" stroke="#4E2E18" stroke-width="3" fill="none"/></g></g>',
+    obor:
+      '<g><circle cx="50" cy="34" r="22" fill="#FFC53D" opacity=".3" class="kk-kilau"/>' +
+      '<path d="M44 48h12l-3 38h-6z" fill="#8D5A2B"/><rect x="41" y="44" width="18" height="8" rx="3" fill="#6B4226"/>' +
+      '<path d="M50 14c8 8 12 16 8 26c-2 5-14 5-16 0c-4-10 2-14 8-26z" fill="#E8603C"/><path d="M50 26c4 4 6 8 4 12c-1 3-7 3-8 0c-2-5 1-7 4-12z" fill="#FFC53D"/></g>',
+    sungai: '',
+    jembatan: '',
     bukit: '',
     sawah: ''
+  };
+
+  const TEMA = {
+    jawa: { latar: '#5E9E45', petak: ['#7CC65A', '#8FD16A'] },
+    sumatra: { latar: '#24704A', petak: ['#4FA36B', '#5DB078'] }
   };
 
   KK.Panggung = function (wadah) {
@@ -71,8 +96,9 @@ window.KK = window.KK || {};
     this.kecepatan = 450;
   };
 
-  KK.Panggung.prototype.muat = function (misi) {
+  KK.Panggung.prototype.muat = function (misi, tema) {
     this.misi = misi;
+    const T = TEMA[tema] || TEMA.jawa;
     this.wadah.innerHTML = '';
     if (misi.urutan) return this._muatUrutan(misi);
 
@@ -82,18 +108,27 @@ window.KK = window.KK || {};
       '<pattern id="pBatik" width="20" height="20" patternUnits="userSpaceOnUse">' +
       '<rect width="20" height="20" fill="#E8603C"/><circle cx="10" cy="10" r="4" fill="#FFC53D"/>' +
       '<circle cx="0" cy="0" r="2.5" fill="#FFF7E8"/><circle cx="20" cy="0" r="2.5" fill="#FFF7E8"/><circle cx="0" cy="20" r="2.5" fill="#FFF7E8"/><circle cx="20" cy="20" r="2.5" fill="#FFF7E8"/></pattern>'));
-    svg.appendChild(el('rect', { x: -10, y: -10, width: W + 20, height: H + 20, rx: 22, fill: '#5E9E45' }));
+    svg.appendChild(el('rect', { x: -10, y: -10, width: W + 20, height: H + 20, rx: 22, fill: T.latar }));
 
     const lantai = el('g', {});
     const hiasanJenis = {};
     (misi.hiasan || []).forEach(function (h) { hiasanJenis[h.x + ',' + h.y] = h.jenis; });
+    (misi.rintangan || []).forEach(function (r) { if (r.jenis === 'sungai') hiasanJenis[r.x + ',' + r.y] = 'sungai'; });
     for (let y = 0; y < misi.tinggi; y++) {
       for (let x = 0; x < misi.lebar; x++) {
         const j = hiasanJenis[x + ',' + y];
-        let warna = (x + y) % 2 ? '#8FD16A' : '#7CC65A';
+        let warna = T.petak[(x + y) % 2];
         if (j === 'bukit') warna = (x + y) % 2 ? '#C9A76B' : '#BE9B5E';
         if (j === 'sawah') warna = (x + y) % 2 ? '#9EDB7A' : '#A8E384';
         lantai.appendChild(el('rect', { x: x * S + 3, y: y * S + 3, width: S - 6, height: S - 6, rx: 14, fill: warna }));
+        if (j === 'sungai' || j === 'jembatan') {
+          lantai.lastChild.setAttribute('fill', '#3BA3D9');
+          lantai.lastChild.setAttribute('rx', 4);
+          lantai.appendChild(el('path', { d: 'M' + (x * S + 14) + ' ' + (y * S + 34) + 'q9 -7 18 0t18 0t18 0t18 0M' + (x * S + 14) + ' ' + (y * S + 66) + 'q9 -7 18 0t18 0t18 0t18 0', stroke: '#BDE7FA', 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }));
+        }
+        if (j === 'jembatan') {
+          for (let p = 0; p < 5; p++) lantai.appendChild(el('rect', { x: x * S + 10 + p * 17, y: y * S + 18, width: 13, height: 64, rx: 3, fill: '#B07A45', stroke: '#7A4E26', 'stroke-width': 2 }));
+        }
         if (j === 'sawah') {
           lantai.appendChild(el('path', { d: 'M' + (x * S + 18) + ' ' + (y * S + 30) + 'h64M' + (x * S + 18) + ' ' + (y * S + 52) + 'h64M' + (x * S + 18) + ' ' + (y * S + 74) + 'h64', stroke: '#5E9E45', 'stroke-width': 4, 'stroke-dasharray': '6 8', 'stroke-linecap': 'round' }));
         }
@@ -120,9 +155,9 @@ window.KK = window.KK || {};
     const self = this;
     function taruh(jenis, x, y, kelas) {
       const g = el('g', { transform: 'translate(' + x * S + ',' + y * S + ')', class: kelas || '' });
-      if (jenis === 'cilo') {
-        g.appendChild(el('image', { href: 'aset/maskot/cilo-kancil.svg', x: 12, y: 0, width: 76, height: 82 }));
-        g.insertAdjacentHTML('beforeend', label('Cilo', 80));
+      if (jenis === 'cilo' || jenis === 'gabo') {
+        g.appendChild(el('image', { href: jenis === 'cilo' ? 'aset/maskot/cilo-kancil.svg' : 'aset/maskot/gabo-orangutan.svg', x: 12, y: 0, width: 76, height: 82 }));
+        g.insertAdjacentHTML('beforeend', label(jenis === 'cilo' ? 'Cilo' : 'Gabo', 80));
       } else {
         g.innerHTML = (GAMBAR[jenis] || '') + (jenis === 'pakTani' ? label('Pak Tani', 80) : '');
       }
@@ -130,17 +165,27 @@ window.KK = window.KK || {};
       return g;
     }
 
-    (misi.rintangan || []).forEach(function (r) { taruh(r.jenis, r.x, r.y); });
+    (misi.rintangan || []).forEach(function (r) { if (GAMBAR[r.jenis]) taruh(r.jenis, r.x, r.y); });
     (misi.hiasan || []).forEach(function (h) { if (GAMBAR[h.jenis] !== '') taruh(h.jenis, h.x, h.y, 'kk-hiasan'); });
     this.gBenda = (misi.benda || []).map(function (b) { return taruh(b.jenis, b.x, b.y, 'kk-benda'); });
 
     // Piko
     const piko = el('g', { class: 'kk-piko' });
+    // Penunjuk arah hadap (Dunia 2+): panah kuning di tepi kotak
+    this.penunjuk = null;
+    if (misi.piko.arah) {
+      const p = el('g', { class: 'kk-arah' },
+        '<rect x="0" y="0" width="100" height="100" fill="none"/>' +
+        '<path d="M88 33 L107 50 L88 67z" fill="#FFC53D" stroke="#1D2A4D" stroke-width="3.5" stroke-linejoin="round"/>');
+      piko.appendChild(p);
+      this.penunjuk = p;
+    }
     const badan = el('g', { class: 'kk-piko-badan' });
     this.gambarPiko = el('image', { href: 'aset/maskot/piko-netral.svg', x: 14, y: 0, width: 72, height: 80 });
     badan.appendChild(this.gambarPiko);
     piko.appendChild(badan);
     piko.insertAdjacentHTML('beforeend', label('Piko', 80));
+    if (this.penunjuk) piko.appendChild(this.penunjuk); // panah arah paling atas supaya selalu terlihat
     svg.appendChild(piko);
     this.piko = piko;
     this.pikoBadan = badan;
@@ -195,7 +240,14 @@ window.KK = window.KK || {};
     void this.piko.getBoundingClientRect();
     this.piko.style.transition = '';
     this.ekspresi('netral');
-    this.pikoBadan.classList.remove('kk-goyang', 'kk-lompat', 'kk-kotor');
+    this.pikoBadan.classList.remove('kk-goyang', 'kk-lompat', 'kk-kotor', 'kk-basah');
+    if (this.penunjuk) {
+      this.sudut = { kanan: 0, bawah: 90, kiri: 180, atas: 270 }[m.piko.arah];
+      this.penunjuk.style.transition = 'none';
+      this.penunjuk.style.transform = 'rotate(' + this.sudut + 'deg)';
+      void this.penunjuk.getBoundingClientRect();
+      this.penunjuk.style.transition = '';
+    }
     this.svg.classList.remove('kk-menang');
   };
 
@@ -234,6 +286,18 @@ window.KK = window.KK || {};
         KK.Suara.efek('bentur');
         this._geser(l.x, l.y);
         this.ekspresi('bingung');
+        await this._kelasSesaat(this.pikoBadan, 'kk-goyang', 500);
+        break;
+      case 'belok':
+        this.sudut += l.ke === 'kanan' ? 90 : -90;
+        this.penunjuk.style.transform = 'rotate(' + this.sudut + 'deg)';
+        KK.Suara.efek('belok');
+        await tunggu(v);
+        break;
+      case 'basah':
+        this.ekspresi('bingung');
+        this.pikoBadan.classList.add('kk-basah');
+        KK.Suara.efek('bentur');
         await this._kelasSesaat(this.pikoBadan, 'kk-goyang', 500);
         break;
       case 'kotor':

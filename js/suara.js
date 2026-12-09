@@ -97,6 +97,7 @@ KK.Suara = (function () {
         case 'ambil': nada(660, 0, 0.1, 'sine'); nada(990, 0.08, 0.16, 'sine'); break;
         case 'bentur': nada(180, 0, 0.18, 'square', 0.08); nada(140, 0.1, 0.2, 'square', 0.06); break;
         case 'menang': [523, 659, 784, 1047].forEach(function (f, i) { nada(f, i * 0.12, 0.3, 'triangle', 0.16); }); break;
+        case 'belok': nada(440, 0, 0.08, 'triangle', 0.1); nada(587, 0.07, 0.1, 'triangle', 0.1); break;
         case 'klik': nada(800, 0, 0.05, 'sine', 0.08); break;
         case 'bintang': nada(1175, 0, 0.18, 'sine', 0.14); break;
       }

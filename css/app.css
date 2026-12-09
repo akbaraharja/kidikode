@@ -255,3 +255,18 @@ body.sedang-jalan .kolom-blok::after { content: ""; position: absolute; inset: 0
   .tombol-nav { font-size: 0; padding: 0; width: var(--kk-target-min); justify-content: center; }
   .tombol-nav span { font-size: 24px; }
 }
+/* Dunia 2: arah hadap Piko */
+.kk-arah { transform-box: fill-box; transform-origin: center; transition: transform .35s ease-in-out; }
+.kk-basah { filter: saturate(.4) brightness(.9) hue-rotate(20deg); }
+/* Pilihan dunia di peta */
+.pilih-dunia { display: flex; gap: 10px; justify-content: center; padding: 10px 12px 0; flex-wrap: wrap; }
+.tab-dunia {
+  min-height: var(--kk-target-min); padding: 6px 18px; border: 0; border-radius: 999px; cursor: pointer;
+  background: rgba(255,255,255,.55); color: var(--kk-malam);
+  font-family: var(--kk-font-judul); font-weight: 800; font-size: 18px;
+}
+.tab-dunia small { font-family: var(--kk-font-teks); font-size: 13px; opacity: .8; }
+.tab-dunia.aktif { background: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
+.tab-dunia.terkunci { opacity: .7; }
+.peta-cilo.kiri { right: auto; left: 2%; bottom: auto; top: 50%; }
+#layar-misi[data-tema="sumatra"] .kolom-panggung { background: var(--sumatra-kabut); }

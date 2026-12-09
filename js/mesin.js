@@ -8,12 +8,16 @@ window.KK = window.KK || {};
     kk_kanan: [1, 0], kk_kiri: [-1, 0], kk_atas: [0, -1], kk_bawah: [0, 1]
   };
   KK.ARAH = ARAH;
+  // Urutan searah jarum jam: belok kanan = maju satu langkah di daftar ini.
+  const URUT_ARAH = ['kanan', 'bawah', 'kiri', 'atas'];
+  KK.URUT_ARAH = URUT_ARAH;
 
   const PESAN = {
     kosong: 'Pasang blok di bawah Mulai dulu, ya!',
     tepi: 'Ups, itu ujung peta. Piko tidak bisa lewat.',
     pohon: 'Aduh, Piko menabrak pohon!',
     kubangan: 'Yaah, Piko masuk kubangan dan jadi kotor!',
+    sungai: 'Byur! Piko tidak bisa berenang. Cari jalan lain, ya!',
     ambilKosong: 'Hmm, di sini tidak ada yang bisa diambil.',
     belumSemua: 'Masih ada yang belum diambil. Coba lagi!',
     belumSampai: 'Hampir! Piko belum sampai di tempat tujuan.',
@@ -62,20 +66,22 @@ window.KK = window.KK || {};
     }
 
     const s = {
-      x: misi.piko.x, y: misi.piko.y,
+      x: misi.piko.x, y: misi.piko.y, arah: misi.piko.arah || 'bawah',
       diambil: new Set(), dicat: new Set(), kuas: false
     };
 
     for (const p of program) {
-      if (ARAH[p.type]) {
-        const nx = s.x + ARAH[p.type][0], ny = s.y + ARAH[p.type][1];
+      // Dunia 1: panah arah layar. Dunia 2+: maju searah wajah Piko.
+      const d = ARAH[p.type] || (p.type === 'kk_maju' ? ARAH['kk_' + s.arah] : null);
+      if (d) {
+        const nx = s.x + d[0], ny = s.y + d[1];
         if (nx < 0 || ny < 0 || nx >= misi.lebar || ny >= misi.tinggi) {
-          langkah.push({ blokId: p.id, aksi: 'bentur', x: s.x, y: s.y, dx: ARAH[p.type][0], dy: ARAH[p.type][1] });
+          langkah.push({ blokId: p.id, aksi: 'bentur', x: s.x, y: s.y, dx: d[0], dy: d[1] });
           return { berhasil: false, alasan: 'tepi', pesan: PESAN.tepi, langkah, blokSalah: p.id };
         }
         const r = cariDi(misi.rintangan, nx, ny);
         if (r && r.jenis === 'pohon') {
-          langkah.push({ blokId: p.id, aksi: 'bentur', x: s.x, y: s.y, dx: ARAH[p.type][0], dy: ARAH[p.type][1] });
+          langkah.push({ blokId: p.id, aksi: 'bentur', x: s.x, y: s.y, dx: d[0], dy: d[1] });
           return { berhasil: false, alasan: 'pohon', pesan: PESAN.pohon, langkah, blokSalah: p.id };
         }
         s.x = nx; s.y = ny;
@@ -86,6 +92,14 @@ window.KK = window.KK || {};
           langkah.push({ blokId: p.id, aksi: 'kotor', x: nx, y: ny });
           return { berhasil: false, alasan: 'kubangan', pesan: PESAN.kubangan, langkah, blokSalah: p.id };
         }
+        if (r && r.jenis === 'sungai') {
+          langkah.push({ blokId: p.id, aksi: 'basah', x: nx, y: ny });
+          return { berhasil: false, alasan: 'sungai', pesan: PESAN.sungai, langkah, blokSalah: p.id };
+        }
+      } else if (p.type === 'kk_belok_kiri' || p.type === 'kk_belok_kanan') {
+        const i = URUT_ARAH.indexOf(s.arah);
+        s.arah = URUT_ARAH[(i + (p.type === 'kk_belok_kanan' ? 1 : 3)) % 4];
+        langkah.push({ blokId: p.id, aksi: 'belok', arah: s.arah, ke: p.type === 'kk_belok_kanan' ? 'kanan' : 'kiri' });
       } else if (p.type === 'kk_ambil') {
         const i = (misi.benda || []).findIndex(function (b) {
           return b.ambil && b.x === s.x && b.y === s.y;
@@ -131,7 +145,7 @@ window.KK = window.KK || {};
     const mulai = { x: misi.piko.x, y: misi.piko.y, m: 0, c: '', k: false, n: 0 };
     const antre = [mulai];
     const dilihat = new Set();
-    const id = function (s) { return [s.x, s.y, s.m, s.k, s.c].join('|'); };
+    const id = function (s) { return [s.x, s.y, s.m, s.k, s.ar, s.c].join('|'); };
     dilihat.add(id(mulai));
     while (antre.length) {
       const s = antre.shift();
@@ -142,16 +156,17 @@ window.KK = window.KK || {};
       for (const a of aksi) {
         const p2 = prog.concat([a]);
         const h = KK.simulasi(misi, p2.map(function (t, i) { return { id: 'b' + i, type: t }; }));
-        const gagalKeras = !h.berhasil && ['tepi', 'pohon', 'kubangan', 'ambilKosong'].indexOf(h.alasan) >= 0;
+        const gagalKeras = !h.berhasil && ['tepi', 'pohon', 'kubangan', 'sungai', 'ambilKosong'].indexOf(h.alasan) >= 0;
         if (gagalKeras) continue;
         // keadaan akhir untuk memangkas pencarian
-        let x = misi.piko.x, y = misi.piko.y, m = 0, k = false; const c = new Set();
+        let x = misi.piko.x, y = misi.piko.y, m = 0, k = false, ar = misi.piko.arah || ''; const c = new Set();
         for (const l of h.langkah) {
           if (l.aksi === 'jalan') { x = l.x; y = l.y; if (l.cat) c.add(x + ',' + y); }
           if (l.aksi === 'ambil') m |= (1 << l.benda);
           if (l.aksi === 'kuas') { k = true; if (l.cat) c.add(x + ',' + y); }
+          if (l.aksi === 'belok') ar = l.arah;
         }
-        const s2 = { x, y, m, k, c: Array.from(c).sort().join(';'), n: p2.length, prog: p2 };
+        const s2 = { x, y, m, k, ar, c: Array.from(c).sort().join(';'), n: p2.length, prog: p2 };
         const key = id(s2);
         if (dilihat.has(key)) continue;
         dilihat.add(key);
