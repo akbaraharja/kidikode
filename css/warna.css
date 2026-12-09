@@ -1,0 +1,18 @@
+/* KidiKode: token warna dan huruf (draf 9 Des 2026) */
+@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@400;700;800&display=swap");
+:root{
+  /* merek */
+  --kk-laut:#0E9AA7; --kk-laut-tua:#0A6E7A; --kk-laut-muda:#5FD3DB;
+  --kk-kunyit:#FFC53D; --kk-terakota:#E8603C; --kk-daun:#3FAE5A;
+  --kk-malam:#1D2A4D; --kk-pasir:#FFF7E8; --kk-layar:#7CF0FF;
+  /* blok (terkunci) */
+  --blk-gerak:#4C8BF5; --blk-ulangi:#F2B51D; --blk-kondisi:#9B5DE5;
+  --blk-event:#2FB36D; --blk-variabel:#F57C2A; --blk-fungsi:#EC5FA6;
+  /* dunia */
+  --jawa-sawah:#7CC65A; --jawa-tanah:#C98B4E; --jawa-genteng:#B5532E; --jawa-laut:#3BB0C9; --jawa-langit:#F6E3B4;
+  --sumatra-hutan:#2E8B57; --sumatra-kopi:#6B4226; --sumatra-ulos:#D9483B; --sumatra-toba:#2C7DA0; --sumatra-kabut:#DDEFE6;
+  /* huruf */
+  --kk-font-judul:"Baloo 2",Nunito,system-ui,sans-serif;
+  --kk-font-teks:Nunito,system-ui,sans-serif;
+  --kk-target-min:48px;
+}

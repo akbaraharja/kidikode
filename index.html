@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>KidiKode: Belajar Coding Petualangan Nusantara</title>
+  <meta name="description" content="Belajar coding dengan blok susun berbahasa Indonesia untuk anak 5 sampai 14 tahun.">
+  <meta name="theme-color" content="#0E9AA7">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="aset/ikon/ikon-512.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="aset/ikon/ikon-192.png">
+  <link rel="stylesheet" href="css/warna.css">
+  <link rel="stylesheet" href="css/app.css">
+  <!-- Editor blok: Blockly (Apache-2.0), versi dikunci -->
+  <script src="https://cdn.jsdelivr.net/npm/blockly@12.1.0/blockly_compressed.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/blockly@12.1.0/msg/id.js"></script>
+  <script src="js/misi-dunia1.js"></script>
+  <script src="js/blok.js"></script>
+  <script src="js/suara.js"></script>
+  <script src="js/mesin.js"></script>
+  <script src="js/panggung.js"></script>
+  <script src="js/app.js"></script>
+</head>
+<body>
+
+  <!-- ================= BERANDA ================= -->
+  <section id="layar-beranda" class="layar">
+    <button class="tombol-suara tombol-ikon pojok-kanan" aria-label="Matikan suara">🔊</button>
+    <div class="beranda-isi">
+      <img class="logo" src="aset/logo/logo-a-piko.svg" alt="KidiKode">
+      <img class="piko-besar" src="aset/maskot/piko-semangat.svg" alt="Piko si robot">
+      <p class="sambutan">Halo! Aku Piko. Bantu aku menyalakan Mercusuar Logika di seluruh Nusantara, yuk!</p>
+      <button id="tombol-main" class="tombol tombol-besar">Ayo Main ▶</button>
+      <p class="info-kecil">Koin: <b data-koin>0</b> · Bintang: <b data-bintang-total>0</b></p>
+    </div>
+  </section>
+
+  <!-- ================= PETA DUNIA 1 ================= -->
+  <section id="layar-peta" class="layar" hidden>
+    <header class="bilah">
+      <a class="tombol-ikon" href="#/" aria-label="Kembali ke beranda">🏠</a>
+      <div class="bilah-judul">
+        <h1>Dunia 1 · Pulau Jawa</h1>
+        <p>Urutan langkah bersama Cilo si Kancil</p>
+      </div>
+      <div class="dompet"><span>⭐ <b data-bintang-total>0</b>/30</span><span><i class="koin-ikon"></i> <b data-koin>0</b></span></div>
+      <button class="tombol-suara tombol-ikon" aria-label="Matikan suara">🔊</button>
+    </header>
+    <div class="peta-wadah">
+      <div class="peta">
+        <svg class="peta-latar" viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="gLaut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5FD3DB"/><stop offset="1" stop-color="#3BB0C9"/></linearGradient>
+          </defs>
+          <rect width="1000" height="520" fill="url(#gLaut)"/>
+          <path d="M20 400 C80 300 200 280 320 300 C420 230 560 230 660 250 C760 180 880 130 980 150 L990 300 C900 420 760 470 600 450 C460 490 300 490 160 480 C80 480 10 460 20 400z" fill="#F6E3B4"/>
+          <path d="M50 405 C110 320 210 310 330 320 C430 260 560 260 660 275 C760 210 870 170 960 180 L965 290 C890 400 760 440 600 425 C460 460 300 460 170 455 C95 455 45 440 50 405z" fill="#7CC65A"/>
+          <g fill="#3FAE5A"><circle cx="240" cy="330" r="22"/><circle cx="560" cy="290" r="18"/><circle cx="820" cy="240" r="20"/><circle cx="380" cy="440" r="16"/></g>
+          <path d="M600 330 l40 -60 l40 60z" fill="#5E9E45"/>
+          <path id="peta-jalur" d="" fill="none" stroke="#FFF7E8" stroke-width="14" stroke-linecap="round" stroke-dasharray="2 22"/>
+        </svg>
+        <div id="peta-titik"></div>
+        <img class="peta-cilo" src="aset/maskot/cilo-kancil.svg" alt="Cilo si Kancil">
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LAYAR MISI ================= -->
+  <section id="layar-misi" class="layar" hidden>
+    <header class="bilah">
+      <a class="tombol-ikon" href="#/peta" aria-label="Kembali ke peta">🗺️</a>
+      <div class="bilah-judul">
+        <h1 id="judul-misi">Misi</h1>
+        <p><span id="jenis-misi"></span> · Blok: <b id="jumlah-blok">0</b> (⭐3 jika ≤ <b id="target-blok">-</b>)</p>
+      </div>
+      <button id="tombol-dengar" class="tombol-ikon" aria-label="Dengar lagi">👂</button>
+      <button class="tombol-suara tombol-ikon" aria-label="Matikan suara">🔊</button>
+    </header>
+    <main class="misi-isi">
+      <div class="kolom-panggung">
+        <div class="panggung-wadah">
+          <div id="panggung"></div>
+          <div id="gelembung" class="gelembung" hidden></div>
+        </div>
+        <div class="kendali">
+          <button id="tombol-jalankan" class="tombol tombol-jalankan">▶ Jalankan</button>
+          <button id="tombol-ulang" class="tombol tombol-ulang" aria-label="Kembalikan Piko ke awal">↺</button>
+        </div>
+        <label class="lambat"><input type="checkbox" id="lambat"> Pelan-pelan</label>
+      </div>
+      <div class="kolom-blok">
+        <div id="area-blok"></div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ================= DIALOG ================= -->
+  <div id="dialog-cerita" class="dialog" hidden>
+    <div class="kartu-dialog">
+      <img class="dialog-maskot" src="aset/maskot/cilo-kancil.svg" alt="">
+      <h2 id="cerita-judul"></h2>
+      <p id="cerita-teks" class="cerita-teks"></p>
+      <div id="cerita-blok-baru" class="blok-baru"></div>
+      <button id="tombol-ayo" class="tombol tombol-besar">Ayo! ▶</button>
+    </div>
+  </div>
+
+  <div id="dialog-menang" class="dialog" hidden>
+    <div class="kartu-dialog">
+      <img class="dialog-maskot" src="aset/maskot/piko-senang.svg" alt="">
+      <div id="menang-bintang" class="bintang-besar"></div>
+      <p id="menang-teks" class="cerita-teks"></p>
+      <p id="menang-koin" class="koin-baru"></p>
+      <div class="baris-tombol">
+        <button id="tombol-ulangi-misi" class="tombol tombol-kedua">↺ Ulangi</button>
+        <button id="tombol-ke-peta" class="tombol tombol-kedua">Peta</button>
+        <button id="tombol-lanjut" class="tombol">Lanjut ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="konfeti" hidden></canvas>
+</body>
+</html>
