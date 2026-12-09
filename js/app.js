@@ -163,14 +163,19 @@ window.KK = window.KK || {};
   function pasangWorkspace() {
     if (ws) return;
     KK.daftarBlok();
+    // Di HP: laci blok berjajar mendatar di atas, blok lebih kecil, tanpa tombol zoom/tong sampah.
+    const hp = window.innerWidth < 600;
+    document.body.classList.toggle('mode-hp', hp);
     ws = Blockly.inject('area-blok', {
       toolbox: { kind: 'flyoutToolbox', contents: [] },
+      horizontalLayout: hp,
+      toolboxPosition: 'start',
       renderer: 'zelos',
       media: 'https://cdn.jsdelivr.net/npm/blockly@12.1.0/media/',
       theme: KK.temaBlockly(),
-      trashcan: true,
+      trashcan: !hp,
       sounds: false,
-      zoom: { startScale: window.innerWidth < 600 ? 1.1 : 1.4, controls: true, wheel: false, pinch: true, minScale: 0.7, maxScale: 1.8 },
+      zoom: { startScale: hp ? 0.9 : 1.4, controls: !hp, wheel: false, pinch: true, minScale: 0.6, maxScale: 1.8 },
       move: { scrollbars: true, drag: true, wheel: true },
       grid: { spacing: 40, length: 3, colour: '#EADBB8', snap: false }
     });

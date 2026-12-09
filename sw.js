@@ -1,5 +1,5 @@
-/* KidiKode — service worker: aplikasi tetap bisa dibuka tanpa internet setelah kunjungan pertama. */
-const VERSI = 'kidikode-v3';
+﻿/* KidiKode â€” service worker: aplikasi tetap bisa dibuka tanpa internet setelah kunjungan pertama. */
+const VERSI = 'kidikode-v4';
 const INTI = [
   './', 'index.html', 'manifest.webmanifest',
   'css/warna.css', 'css/app.css',

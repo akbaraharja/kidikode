@@ -270,3 +270,17 @@ body.sedang-jalan .kolom-blok::after { content: ""; position: absolute; inset: 0
 .tab-dunia.terkunci { opacity: .7; }
 .peta-cilo.kiri { right: auto; left: 2%; bottom: auto; top: 50%; }
 #layar-misi[data-tema="sumatra"] .kolom-panggung { background: var(--sumatra-kabut); }
+/* HP tegak: papan permainan selebar layar, area blok ringkas */
+@media (max-width: 599px) {
+  .misi-isi { grid-template-rows: auto minmax(220px, 1fr); }
+  .kolom-panggung { padding: 6px 8px; gap: 6px; }
+  .tujuan { font-size: 14px; line-height: 1.25; padding: 5px 8px; border-width: 2px; }
+  .tujuan-label { font-size: 13px; padding: 1px 8px; }
+  .panggung-wadah { flex: none; height: min(calc(100vw - 16px), 46dvh); }
+  .kendali { gap: 10px; }
+  .tombol-jalankan { font-size: 20px; padding: 4px 24px; min-height: 48px; box-shadow: 0 4px 0 #2B7D40; }
+  .tombol-ulang { min-height: 48px; width: 48px; font-size: 24px; box-shadow: 0 4px 0 #D9C49A; }
+  .bilah { padding-top: 6px; padding-bottom: 6px; }
+  .tombol-hapus { top: auto; bottom: 10px; right: 10px; font-size: 15px; padding: 5px 12px; }
+  .saran-ketuk { left: 10px; transform: none; bottom: 14px; font-size: 12px; }
+}
