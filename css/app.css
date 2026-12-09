@@ -68,7 +68,9 @@ button { font-family: inherit; }
 .peta-wadah { flex: 1; display: grid; place-items: center; padding: 12px; }
 .peta { position: relative; width: min(100%, 1100px); aspect-ratio: 1000 / 520; }
 .peta-latar { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 24px; }
-.peta-cilo { position: absolute; right: 3%; bottom: 3%; width: 10%; }
+.peta-cilo { position: absolute; right: 2%; bottom: 2%; width: 11%; margin: 0; text-align: center; }
+.peta-cilo img { width: 100%; height: auto; display: block; }
+.peta-cilo figcaption, .dialog-tokoh figcaption { display: inline-block; background: var(--kk-malam); color: #fff; font-weight: 800; font-size: 13px; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
 .titik-misi {
   position: absolute; transform: translate(-50%, -50%);
   width: clamp(52px, 7vw, 76px); height: clamp(52px, 7vw, 76px);
@@ -228,3 +230,14 @@ body.sedang-jalan .kolom-blok::after { content: ""; position: absolute; inset: 0
 .kk-blok-masuk { animation: blokMasuk .35s ease-out; }
 @keyframes blokMasuk { from { opacity: 0; } }
 @media (max-width: 820px) { .tombol-hapus { font-size: 16px; padding: 6px 12px; top: 8px; right: 10px; } }
+/* Kenalan tokoh dan label nama */
+.kenalan { width: 100%; }
+.kenalan h2 { font-size: 22px; color: var(--kk-laut-tua); margin-bottom: 6px; }
+.kenalan-daftar { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.tokoh { margin: 0; width: 150px; background: #fff; border-radius: 18px; padding: 10px 8px; box-shadow: 0 4px 0 #EADBB8; display: grid; justify-items: center; gap: 4px; }
+.tokoh img { height: 80px; width: auto; }
+.tokoh b { display: block; font-family: var(--kk-font-judul); font-size: 22px; color: var(--kk-malam); }
+.tokoh span { display: block; font-size: 13px; line-height: 1.25; }
+.dialog-tokoh { margin: -80px 0 0; display: grid; justify-items: center; gap: 2px; }
+.dialog-tokoh .dialog-maskot { margin-top: 0; }
+@media (max-width: 520px) { .tokoh { width: 104px; } .tokoh img { height: 60px; } .tokoh span { font-size: 11px; } }

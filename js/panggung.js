@@ -12,6 +12,12 @@ window.KK = window.KK || {};
     return e;
   }
 
+  function label(teks, y) {
+    const w = teks.length * 9 + 16;
+    return '<g class="kk-label-nama"><rect x="' + (50 - w / 2) + '" y="' + y + '" width="' + w + '" height="18" rx="9" fill="#1D2A4D" opacity=".85"/>' +
+      '<text x="50" y="' + (y + 13.5) + '" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="13" fill="#fff">' + teks + '</text></g>';
+  }
+
   // ---- Gambar benda (pusat kotak di 50,50) ----
   const GAMBAR = {
     rambutan:
@@ -115,9 +121,10 @@ window.KK = window.KK || {};
     function taruh(jenis, x, y, kelas) {
       const g = el('g', { transform: 'translate(' + x * S + ',' + y * S + ')', class: kelas || '' });
       if (jenis === 'cilo') {
-        g.appendChild(el('image', { href: 'aset/maskot/cilo-kancil.svg', x: 8, y: 4, width: 84, height: 92 }));
+        g.appendChild(el('image', { href: 'aset/maskot/cilo-kancil.svg', x: 12, y: 0, width: 76, height: 82 }));
+        g.insertAdjacentHTML('beforeend', label('Cilo', 80));
       } else {
-        g.innerHTML = GAMBAR[jenis] || '';
+        g.innerHTML = (GAMBAR[jenis] || '') + (jenis === 'pakTani' ? label('Pak Tani', 80) : '');
       }
       svg.appendChild(g);
       return g;
@@ -130,9 +137,10 @@ window.KK = window.KK || {};
     // Piko
     const piko = el('g', { class: 'kk-piko' });
     const badan = el('g', { class: 'kk-piko-badan' });
-    this.gambarPiko = el('image', { href: 'aset/maskot/piko-netral.svg', x: 10, y: 2, width: 80, height: 88 });
+    this.gambarPiko = el('image', { href: 'aset/maskot/piko-netral.svg', x: 14, y: 0, width: 72, height: 80 });
     badan.appendChild(this.gambarPiko);
     piko.appendChild(badan);
+    piko.insertAdjacentHTML('beforeend', label('Piko', 80));
     svg.appendChild(piko);
     this.piko = piko;
     this.pikoBadan = badan;
@@ -147,7 +155,8 @@ window.KK = window.KK || {};
     svg.appendChild(el('rect', { x: 0, y: 0, width: 440, height: 300, rx: 22, fill: '#F6E3B4' }));
     svg.appendChild(el('rect', { x: 0, y: 200, width: 440, height: 100, rx: 0, fill: '#C98B4E' }));
     svg.appendChild(el('rect', { x: 0, y: 196, width: 440, height: 10, fill: '#8D5A2B' }));
-    svg.appendChild(el('image', { href: 'aset/maskot/cilo-kancil.svg', x: 330, y: 60, width: 110, height: 140 }));
+    svg.appendChild(el('image', { href: 'aset/maskot/cilo-kancil.svg', x: 330, y: 50, width: 110, height: 130 }));
+    const lc = el('g', { transform: 'translate(335,176)' }); lc.innerHTML = label('Cilo', 0); svg.appendChild(lc);
     this.slot = [];
     for (let i = 0; i < 4; i++) {
       const g = el('g', { transform: 'translate(' + (16 + i * 78) + ',40)' });
