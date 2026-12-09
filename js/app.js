@@ -432,6 +432,8 @@ window.KK = window.KK || {};
     }
     gelembung(teks, 'gagal');
     KK.Suara.ucap(teks);
+    // Piko diam sebentar di tempat salah (petaknya berkedip merah), lalu kembali ke awal. Blok tetap utuh.
+    if (hasil.alasan !== 'kosong') panggung.salahLaluKembali(1500);
     if (gagal >= 4 && hasil.blokSalah) {
       const b = ws.getBlockById(hasil.blokSalah);
       if (b && b.getSvgRoot()) b.getSvgRoot().classList.add('kk-blok-salah');

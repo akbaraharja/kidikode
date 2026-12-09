@@ -1,5 +1,5 @@
 ﻿/* KidiKode â€” service worker: aplikasi tetap bisa dibuka tanpa internet setelah kunjungan pertama. */
-const VERSI = 'kidikode-v6';
+const VERSI = 'kidikode-v7';
 const INTI = [
   './', 'index.html', 'manifest.webmanifest',
   'css/warna.css', 'css/app.css',

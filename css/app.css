@@ -141,6 +141,8 @@ body.sedang-jalan .kolom-blok::after { content: ""; position: absolute; inset: 0
 .kk-cat { animation: muncul .3s ease-out; transform-box: fill-box; transform-origin: center; }
 .kk-menang .kk-lampu { fill: #FFF59D; filter: drop-shadow(0 0 8px #FFEB3B); }
 .kk-teh-jadi { transition: opacity .5s; }
+.kk-petak-salah { fill: rgba(255,23,68,.28); stroke: #FF1744; stroke-width: 6; animation: petakSalah .5s ease-in-out infinite alternate; }
+@keyframes petakSalah { to { fill: rgba(255,23,68,.05); stroke-opacity: .35; } }
 
 /* Blockly */
 .kk-label-blok { font-size: 13px !important; fill: #fff !important; opacity: .95; }

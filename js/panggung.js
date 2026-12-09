@@ -227,6 +227,7 @@ window.KK = window.KK || {};
   KK.Panggung.prototype.reset = function () {
     const m = this.misi;
     if (!m) return;
+    clearTimeout(this._timerKembali);
     if (m.urutan) {
       this.slot.forEach(function (s) { s.setAttribute('opacity', 0); s.removeAttribute('href'); });
       this.tehJadi.setAttribute('opacity', 0);
@@ -273,6 +274,7 @@ window.KK = window.KK || {};
   KK.Panggung.prototype.mainkan = async function (l) {
     const v = this.kecepatan;
     const self = this;
+    if (typeof l.x === 'number' && typeof l.y === 'number') this.pos = { x: l.x, y: l.y };
     switch (l.aksi) {
       case 'jalan':
         this._geser(l.x, l.y);
@@ -350,6 +352,20 @@ window.KK = window.KK || {};
     this.ekspresi('senang');
     this.svg.classList.add('kk-menang');
     await this._kelasSesaat(this.pikoBadan, 'kk-lompat', 900);
+  };
+
+  /** Program salah: petak tempat Piko berhenti berkedip merah, lalu Piko kembali ke awal. */
+  KK.Panggung.prototype.salahLaluKembali = function (ms) {
+    const self = this;
+    clearTimeout(this._timerKembali);
+    if (!this.misi.urutan && this.pos) {
+      this.lapisCat.appendChild(el('rect', { x: this.pos.x * S + 4, y: this.pos.y * S + 4, width: S - 8, height: S - 8, rx: 14, class: 'kk-petak-salah' }));
+    }
+    this._timerKembali = setTimeout(function () {
+      if (self.misi.urutan) { self.reset(); return; }
+      self._geser(self.misi.piko.x, self.misi.piko.y);
+      self._timerKembali = setTimeout(function () { self.reset(); }, 450);
+    }, ms || 1500);
   };
 
   KK.Panggung.prototype.sedih = function () {
