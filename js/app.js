@@ -220,8 +220,10 @@ window.KK = window.KK || {};
   let ws = null, panggung = null, misi = null;
   let gagal = 0, pakaiPetunjuk = false, berjalan = false;
 
+  // Di HP, area Blockly disembunyikan dan diganti tampilan ringkas (laci tombol + deretan langkah bernomor).
+  // Blockly tetap menjadi tempat program disimpan, jadi Jalankan, sorot langkah, dan bintang tetap sama.
   const layarHp = window.matchMedia('(max-width: 599px)');
-  let modeHp = null;
+  let dipilih = null, salahId = null;
 
   function pasangWorkspace() {
     if (ws) return;
@@ -229,16 +231,19 @@ window.KK = window.KK || {};
     buatWorkspace();
     panggung = new KK.Panggung($('#panggung'));
     window.addEventListener('resize', function () { if (ws) Blockly.svgResize(ws); });
-    // Lebar layar melewati batas HP/komputer (mis. HP diputar): bangun ulang area blok, program tetap.
-    layarHp.addEventListener('change', function () {
-      if (!ws || modeHp === layarHp.matches) return;
-      const simpan = Blockly.serialization.workspaces.save(ws);
-      ws.dispose();
-      buatWorkspace();
-      if (misi) ws.updateToolbox(isiLaci());
-      Blockly.serialization.workspaces.load(simpan, ws);
-      setTimeout(function () { Blockly.svgResize(ws); ws.scroll(0, 0); }, 30);
-    });
+    aturModeHp();
+    layarHp.addEventListener('change', aturModeHp);
+  }
+
+  function aturModeHp() {
+    document.body.classList.toggle('mode-hp', layarHp.matches);
+    if (!layarHp.matches && ws) {
+      dipilih = null;
+      $('.saran-ketuk').textContent = 'Ketuk blok untuk menambah';
+      $('#tombol-hapus').textContent = '⌫ Hapus';
+      setTimeout(function () { Blockly.svgResize(ws); }, 30);
+    }
+    gambarHp();
   }
 
   function isiLaci() {
@@ -246,19 +251,14 @@ window.KK = window.KK || {};
   }
 
   function buatWorkspace() {
-    // Di HP: laci blok berjajar mendatar di atas, blok lebih kecil, tanpa tombol zoom/tong sampah.
-    const hp = modeHp = layarHp.matches;
-    document.body.classList.toggle('mode-hp', hp);
     ws = Blockly.inject('area-blok', {
       toolbox: { kind: 'flyoutToolbox', contents: [] },
-      horizontalLayout: hp,
-      toolboxPosition: 'start',
       renderer: 'zelos',
       media: 'https://cdn.jsdelivr.net/npm/blockly@12.1.0/media/',
       theme: KK.temaBlockly(),
-      trashcan: !hp,
+      trashcan: true,
       sounds: false,
-      zoom: { startScale: hp ? 0.75 : 1.4, controls: !hp, wheel: false, pinch: true, minScale: 0.6, maxScale: 1.8 },
+      zoom: { startScale: 1.4, controls: true, wheel: false, pinch: true, minScale: 0.6, maxScale: 1.8 },
       move: { scrollbars: true, drag: true, wheel: true },
       grid: { spacing: 40, length: 3, colour: '#EADBB8', snap: false }
     });
@@ -266,6 +266,7 @@ window.KK = window.KK || {};
     ws.addChangeListener(function (e) {
       if (e.isUiEvent) return;
       hitungBlok();
+      gambarHp();
       if (!berjalan) sembunyikanGelembung();
     });
     // Ketuk blok di laci: blok langsung masuk ke akhir urutan (seret tetap bisa untuk menyisipkan).
@@ -276,6 +277,70 @@ window.KK = window.KK || {};
     });
   }
 
+  function kelasWarna(type) { return type.indexOf('kk_kartu_') === 0 ? 'kartu' : (type === 'kk_kuas' || type === 'kk_ambil' ? 'aksi' : 'gerak'); }
+  function namaPendek(type) { return KK.NAMA_BLOK[type].replace('panah ', '').replace(' (ambil)', ''); }
+
+  function isiLaciHp() {
+    const laci = $('#hp-laci');
+    laci.innerHTML = '';
+    misi.blok.forEach(function (type) {
+      const t = document.createElement('button');
+      t.className = 'hp-pilihan ' + kelasWarna(type);
+      t.innerHTML = '<img src="' + KK.ikonBlok(type) + '" alt=""><span>' + namaPendek(type) + '</span>';
+      t.setAttribute('aria-label', 'Tambah blok ' + KK.NAMA_BLOK[type]);
+      t.addEventListener('click', function () {
+        if (berjalan) return;
+        if (dipilih && ws.getBlockById(dipilih)) gantiBlok(dipilih, type); else tambahDiAkhir(type);
+      });
+      laci.appendChild(t);
+    });
+  }
+
+  function gambarHp() {
+    if (!ws || !misi || !layarHp.matches) return;
+    const wadah = $('#hp-program');
+    const mulai = ws.getTopBlocks(false).find(function (b) { return b.type === 'kk_mulai'; });
+    if (dipilih && !ws.getBlockById(dipilih)) dipilih = null;
+    let html = '<li class="hp-langkah mulai" aria-label="Mulai"><img src="' + KK.IKON.bendera + '" alt=""></li>';
+    let n = 0, b = mulai ? mulai.getNextBlock() : null;
+    while (b) {
+      n++;
+      html += '<li class="hp-langkah ' + kelasWarna(b.type) + (b.id === dipilih ? ' dipilih' : '') + (b.id === salahId ? ' salah' : '') +
+        '" data-id="' + b.id + '" role="button" tabindex="0" aria-label="Langkah ' + n + ': ' + KK.NAMA_BLOK[b.type] + '">' +
+        '<b>' + n + '</b><img src="' + KK.ikonBlok(b.type) + '" alt=""></li>';
+      b = b.getNextBlock();
+    }
+    if (!n) html += '<li class="hp-kosong">Ketuk blok di atas untuk menyusun langkah Piko</li>';
+    wadah.innerHTML = html;
+    const s = $('.saran-ketuk');
+    const pilih = dipilih && wadah.querySelector('[data-id="' + dipilih + '"] b');
+    s.textContent = pilih ? 'Ketuk blok di atas untuk mengganti langkah ' + pilih.textContent : 'Ketuk blok untuk menambah';
+    $('#tombol-hapus').textContent = pilih ? '⌫ Hapus no. ' + pilih.textContent : '⌫ Hapus';
+    const akhir = wadah.lastElementChild;
+    if (akhir && !dipilih) akhir.scrollIntoView({ block: 'nearest' });
+  }
+
+  function gantiBlok(id, type) {
+    const lama = ws.getBlockById(id);
+    const sebelum = lama && lama.getPreviousBlock();
+    if (!sebelum) return;
+    Blockly.Events.setGroup(true);
+    lama.dispose(true);
+    const baru = ws.newBlock(type);
+    baru.initSvg(); baru.render();
+    sebelum.nextConnection.connect(baru.previousConnection);
+    Blockly.Events.setGroup(false);
+    dipilih = null;
+    KK.Suara.efek('klik');
+    gambarHp();
+  }
+
+  function sorotHp(id) {
+    document.querySelectorAll('.hp-langkah.jalan').forEach(function (e) { e.classList.remove('jalan'); });
+    if (!id) return;
+    const e = document.querySelector('.hp-langkah[data-id="' + id + '"]');
+    if (e) { e.classList.add('jalan'); e.scrollIntoView({ block: 'nearest' }); }
+  }
   function blokTerakhir() {
     let b = ws.getTopBlocks(false).find(function (x) { return x.type === 'kk_mulai'; });
     while (b && b.getNextBlock()) b = b.getNextBlock();
@@ -297,6 +362,11 @@ window.KK = window.KK || {};
 
   function hapusTerakhir() {
     if (berjalan) return;
+    if (dipilih && ws.getBlockById(dipilih)) {
+      ws.getBlockById(dipilih).dispose(true, true);
+      dipilih = null; KK.Suara.efek('klik'); gambarHp();
+      return;
+    }
     const ekor = blokTerakhir();
     if (!ekor || ekor.type === 'kk_mulai') return;
     ekor.dispose(false, true);
@@ -336,6 +406,8 @@ window.KK = window.KK || {};
     sembunyikanGelembung();
 
     ws.updateToolbox(isiLaci());
+    dipilih = null; salahId = null;
+    isiLaciHp();
     ws.clear();
     const susunan = { type: 'kk_mulai', x: 30, y: 30, deletable: false };
     if (misi.programAwal) {
@@ -389,6 +461,7 @@ window.KK = window.KK || {};
 
   function bersihkanSorot() {
     if (!ws) return;
+    if (salahId) { salahId = null; gambarHp(); }
     ws.highlightBlock(null);
     ws.getAllBlocks(false).forEach(function (b) {
       const r = b.getSvgRoot();
@@ -411,9 +484,11 @@ window.KK = window.KK || {};
     $('#tombol-jalankan').disabled = true;
     for (const l of hasil.langkah) {
       ws.highlightBlock(l.blokId);
+      sorotHp(l.blokId);
       await panggung.mainkan(l);
     }
     ws.highlightBlock(null);
+    sorotHp(null);
     berjalan = false;
     document.body.classList.remove('sedang-jalan');
     $('#tombol-jalankan').disabled = false;
@@ -437,6 +512,7 @@ window.KK = window.KK || {};
     if (gagal >= 4 && hasil.blokSalah) {
       const b = ws.getBlockById(hasil.blokSalah);
       if (b && b.getSvgRoot()) b.getSvgRoot().classList.add('kk-blok-salah');
+      salahId = hasil.blokSalah; gambarHp();
     }
   }
 
@@ -511,6 +587,13 @@ window.KK = window.KK || {};
     $('#tombol-main').addEventListener('click', function () { KK.Suara.efek('klik'); location.hash = alamatPeta(duniaTerakhirTerbuka()); });
     $('#tombol-jalankan').addEventListener('click', jalankan);
     $('#tombol-hapus').addEventListener('click', hapusTerakhir);
+    $('#hp-program').addEventListener('click', function (e) {
+      const li = e.target.closest('.hp-langkah');
+      if (!li || berjalan) return;
+      dipilih = (li.dataset.id && li.dataset.id !== dipilih) ? li.dataset.id : null;
+      KK.Suara.efek('klik');
+      gambarHp();
+    });
     $('#tombol-ulang').addEventListener('click', function () {
       if (berjalan) return;
       KK.Suara.efek('klik'); sembunyikanGelembung(); bersihkanSorot(); panggung.reset();
