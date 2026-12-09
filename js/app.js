@@ -355,6 +355,7 @@ window.KK = window.KK || {};
     });
     $('#tombol-ulangi-misi').addEventListener('click', function () { $('#dialog-menang').hidden = true; bukaMisi(misi.no); });
     $('#tombol-lanjut').addEventListener('click', function () { $('#dialog-menang').hidden = true; location.hash = '#/misi/' + (misi.no + 1); });
+    $('#tombol-ke-beranda').addEventListener('click', function () { $('#dialog-menang').hidden = true; location.hash = '#/'; });
     $('#tombol-ke-peta').addEventListener('click', function () { $('#dialog-menang').hidden = true; location.hash = '#/peta'; });
     document.querySelectorAll('.tombol-suara').forEach(function (t) {
       function tampilIkon() { t.textContent = KK.Suara.aktif ? '🔊' : '🔈'; t.setAttribute('aria-label', KK.Suara.aktif ? 'Matikan suara' : 'Nyalakan suara'); }

@@ -241,3 +241,17 @@ body.sedang-jalan .kolom-blok::after { content: ""; position: absolute; inset: 0
 .dialog-tokoh { margin: -80px 0 0; display: grid; justify-items: center; gap: 2px; }
 .dialog-tokoh .dialog-maskot { margin-top: 0; }
 @media (max-width: 520px) { .tokoh { width: 104px; } .tokoh img { height: 60px; } .tokoh span { font-size: 11px; } }
+/* Tombol navigasi berlabel (kembali ke peta / beranda) */
+.tombol-nav {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  min-height: var(--kk-target-min); padding: 0 14px;
+  background: #fff; color: var(--kk-malam); text-decoration: none;
+  border-radius: 16px; box-shadow: 0 3px 0 rgba(0,0,0,.15);
+  font-family: var(--kk-font-judul); font-weight: 800; font-size: 18px;
+}
+.tombol-nav span { font-size: 22px; line-height: 1; }
+.tombol-nav:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.15); }
+@media (max-width: 820px) {
+  .tombol-nav { font-size: 0; padding: 0; width: var(--kk-target-min); justify-content: center; }
+  .tombol-nav span { font-size: 24px; }
+}
