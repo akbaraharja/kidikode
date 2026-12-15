@@ -78,6 +78,28 @@ window.KK = window.KK || {};
       '<g><circle cx="50" cy="34" r="22" fill="#FFC53D" opacity=".3" class="kk-kilau"/>' +
       '<path d="M44 48h12l-3 38h-6z" fill="#8D5A2B"/><rect x="41" y="44" width="18" height="8" rx="3" fill="#6B4226"/>' +
       '<path d="M50 14c8 8 12 16 8 26c-2 5-14 5-16 0c-4-10 2-14 8-26z" fill="#E8603C"/><path d="M50 26c4 4 6 8 4 12c-1 3-7 3-8 0c-2-5 1-7 4-12z" fill="#FFC53D"/></g>',
+    batuBesar:
+      '<g><ellipse cx="50" cy="78" rx="34" ry="8" fill="#000" opacity=".15"/>' +
+      '<path d="M18 74c-4-18 6-36 22-40c10-10 30-8 38 4c10 6 12 22 6 36z" fill="#8C8C8C" stroke="#5E5E5E" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M34 46c6-4 14-4 18 0M58 52c6 0 10 4 12 8" stroke="#B5B5B5" stroke-width="4" fill="none" stroke-linecap="round"/></g>',
+    koin:
+      '<g><circle cx="50" cy="52" r="22" fill="#FFC53D" stroke="#D99A12" stroke-width="4"/><circle cx="50" cy="52" r="14" fill="none" stroke="#FFE08A" stroke-width="3"/>' +
+      '<text x="50" y="60" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="22" fill="#B07A00">K</text></g>',
+    anggrek:
+      '<g><path d="M50 86V50" stroke="#3FAE5A" stroke-width="5"/>' + [0, 72, 144, 216, 288].map(function (a) {
+        return '<ellipse cx="50" cy="30" rx="9" ry="16" fill="#C77DFF" transform="rotate(' + a + ' 50 44)"/>';
+      }).join('') + '<circle cx="50" cy="44" r="7" fill="#FFC53D"/></g>',
+    kelapa:
+      '<g><circle cx="42" cy="56" r="17" fill="#8D5A2B" stroke="#5E3A1A" stroke-width="3"/><circle cx="62" cy="60" r="15" fill="#A0693A" stroke="#5E3A1A" stroke-width="3"/>' +
+      '<circle cx="38" cy="50" r="2.5" fill="#3E2414"/><circle cx="45" cy="50" r="2.5" fill="#3E2414"/><circle cx="41" cy="57" r="2.5" fill="#3E2414"/>' +
+      '<path d="M50 40c-6-12-18-16-28-14c8 2 16 8 22 16zM52 40c6-12 18-16 28-14c-8 2-16 8-22 16z" fill="#3FAE5A"/></g>',
+    celengan:
+      '<g><ellipse cx="50" cy="56" rx="30" ry="22" fill="#F48FB1" stroke="#C2185B" stroke-width="3"/><circle cx="70" cy="50" r="3" fill="#1D2A4D"/>' +
+      '<rect x="42" y="32" width="16" height="4" rx="2" fill="#C2185B"/><path d="M28 74v8M42 76v8M58 76v8M72 74v8" stroke="#C2185B" stroke-width="5" stroke-linecap="round"/>' +
+      '<ellipse cx="82" cy="58" rx="6" ry="5" fill="#F06292" stroke="#C2185B" stroke-width="2"/></g>',
+    baterai:
+      '<g><rect x="24" y="30" width="48" height="40" rx="6" fill="#FFF7E8" stroke="#1D2A4D" stroke-width="4"/><rect x="72" y="42" width="8" height="16" rx="2" fill="#1D2A4D"/>' +
+      '<path d="M50 36l-8 16h8l-4 14 12-18h-8l4-12z" fill="#2FB36D"/></g>',
     sungai: '',
     jembatan: '',
     bukit: '',
@@ -86,7 +108,11 @@ window.KK = window.KK || {};
 
   const TEMA = {
     jawa: { latar: '#5E9E45', petak: ['#7CC65A', '#8FD16A'] },
-    sumatra: { latar: '#24704A', petak: ['#4FA36B', '#5DB078'] }
+    sumatra: { latar: '#24704A', petak: ['#4FA36B', '#5DB078'] },
+    kalimantan: { latar: '#1E5B3A', petak: ['#3E8E5A', '#4A9B66'] },
+    sulawesi: { latar: '#1F6F8B', petak: ['#5CB88A', '#69C496'] },
+    bali: { latar: '#A0522D', petak: ['#E9C77B', '#F0D28C'] },
+    papua: { latar: '#14503A', petak: ['#2F8A5B', '#3B9767'] }
   };
 
   KK.Panggung = function (wadah) {
@@ -192,7 +218,27 @@ window.KK = window.KK || {};
 
     this.svg = svg;
     this.wadah.appendChild(svg);
+    this.papanVar = null;
+    if (misi.variabel && misi.variabel.length) {
+      this.papanVar = document.createElement('div');
+      this.papanVar.className = 'kk-papan-var';
+      this.wadah.appendChild(this.papanVar);
+    }
+    this.ucapan = document.createElement('div');
+    this.ucapan.className = 'kk-ucapan';
+    this.ucapan.hidden = true;
+    this.wadah.appendChild(this.ucapan);
     this.reset();
+  };
+
+  KK.Panggung.prototype.tampilVar = function (v, berubah) {
+    if (!this.papanVar) return;
+    const self = this;
+    this.papanVar.innerHTML = (this.misi.variabel || []).map(function (n) {
+      const ada = v && n in v;
+      return '<span class="kk-var' + (n === berubah ? ' baru' : '') + '"><small>' + n + '</small><b>' + (ada ? v[n].toLocaleString('id-ID') : '?') + '</b></span>';
+    }).join('');
+    void self;
   };
 
   KK.Panggung.prototype._muatUrutan = function (misi) {
@@ -250,6 +296,8 @@ window.KK = window.KK || {};
       this.penunjuk.style.transition = '';
     }
     this.svg.classList.remove('kk-menang');
+    if (this.ucapan) this.ucapan.hidden = true;
+    this.tampilVar(Object.assign({}, m.nilaiAwal || {}));
   };
 
   KK.Panggung.prototype._geser = function (x, y) {
@@ -274,7 +322,6 @@ window.KK = window.KK || {};
   KK.Panggung.prototype.mainkan = async function (l) {
     const v = this.kecepatan;
     const self = this;
-    if (typeof l.x === 'number' && typeof l.y === 'number') this.pos = { x: l.x, y: l.y };
     switch (l.aksi) {
       case 'jalan':
         this._geser(l.x, l.y);
@@ -311,6 +358,7 @@ window.KK = window.KK || {};
       case 'ambil':
         KK.Suara.efek('ambil');
         this.gBenda[l.benda].classList.add('kk-diambil');
+        if (l.v) this.tampilVar(l.v, this.misi.hitungAmbil);
         this.ekspresi('senang');
         await tunggu(v);
         this.ekspresi('netral');
@@ -319,6 +367,30 @@ window.KK = window.KK || {};
         this.ekspresi('bingung');
         KK.Suara.efek('bentur');
         await this._kelasSesaat(this.pikoBadan, 'kk-goyang', 500);
+        break;
+      case 'lompat':
+        this.piko.style.transform = 'translate(' + ((this.pos.x * S + l.x * S) / 2) + 'px,' + ((this.pos.y * S + l.y * S) / 2 - 60) + 'px)';
+        KK.Suara.efek('belok');
+        await tunggu(v * 0.6);
+        this._geser(l.x, l.y);
+        KK.Suara.efek('langkah');
+        await tunggu(v * 0.6);
+        break;
+      case 'pikir':
+        await tunggu(Math.min(220, v * 0.4));
+        break;
+      case 'var':
+        this.tampilVar(l.v, l.nama);
+        KK.Suara.efek('klik');
+        await tunggu(v * 0.9);
+        break;
+      case 'katakan':
+        this.ucapan.textContent = l.teks;
+        this.ucapan.hidden = false;
+        this.ekspresi('senang');
+        KK.Suara.ucap(l.teks);
+        await tunggu(v * 2);
+        this.ekspresi('netral');
         break;
       case 'kuas':
         KK.Suara.efek('ambil');
@@ -337,6 +409,7 @@ window.KK = window.KK || {};
         break;
       }
     }
+    if (typeof l.x === 'number' && typeof l.y === 'number') this.pos = { x: l.x, y: l.y };
     return self;
   };
 

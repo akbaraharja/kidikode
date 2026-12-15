@@ -3,8 +3,24 @@ window.KK = window.KK || {};
 
 (function () {
   const $ = function (s) { return document.querySelector(s); };
-  const SEMUA_DUNIA = [KK.DUNIA1, KK.DUNIA2];
-  let DUNIA = KK.DUNIA1; // dunia yang sedang dibuka
+  // Tiga kelompok umur, masing-masing punya dunianya sendiri.
+  const KATEGORI = {
+    dasar: { id: 'dasar', nama: 'Dasar', umur: '5–8 tahun', dunia: [KK.DUNIA1, KK.DUNIA2] },
+    menengah: { id: 'menengah', nama: 'Menengah', umur: '9–11 tahun', dunia: [KK.MENENGAH1, KK.MENENGAH2].filter(Boolean) },
+    atas: { id: 'atas', nama: 'Atas', umur: '12–14 tahun', dunia: [KK.ATAS1, KK.ATAS2].filter(Boolean) }
+  };
+  Object.keys(KATEGORI).forEach(function (k) { KATEGORI[k].dunia.forEach(function (d) { d.kat = k; }); });
+  KK.KATEGORI = KATEGORI;
+  const KUNCI_KAT = 'kidikode.kategori';
+  let KAT = KATEGORI[localStorage.getItem(KUNCI_KAT)] || KATEGORI.dasar;
+  let SEMUA_DUNIA = KAT.dunia;
+  function pilihKategori(id) {
+    KAT = KATEGORI[id] || KATEGORI.dasar;
+    SEMUA_DUNIA = KAT.dunia;
+    localStorage.setItem(KUNCI_KAT, KAT.id);
+    document.querySelectorAll('.kartu-kat').forEach(function (k) { k.classList.toggle('aktif', k.dataset.kat === KAT.id); });
+  }
+  let DUNIA = SEMUA_DUNIA[0]; // dunia yang sedang dibuka
   const params = new URLSearchParams(location.search);
   const BUKA_SEMUA = params.get('semua') === '1';
 
@@ -47,8 +63,11 @@ window.KK = window.KK || {};
 
   function rute() {
     KK.Suara.diam();
-    const h = location.hash.replace(/^#\/?/, '');
-    // #/misi/3 (Dunia 1) atau #/misi/2/3 (dunia 2, misi 3); #/peta atau #/peta/2
+    let h = location.hash.replace(/^#\/?/, '');
+    // Kategori Dasar: #/misi/2/3, #/peta/2. Kategori lain diawali namanya: #/menengah/misi/1/3
+    const k = h.match(/^(menengah|atas)\/(.*)$/);
+    if (k && KATEGORI[k[1]].dunia.length) { if (KAT.id !== k[1]) pilihKategori(k[1]); h = k[2]; }
+    else if (/^(misi|peta)/.test(h) && KAT.id !== 'dasar') pilihKategori('dasar');
     let m = h.match(/^misi\/(?:(\d+)\/)?(\d+)$/);
     if (m) {
       const d = SEMUA_DUNIA[(+m[1] || 1) - 1];
@@ -71,8 +90,9 @@ window.KK = window.KK || {};
     document.querySelectorAll('[data-bintang-maks]').forEach(function (e) { e.textContent = DUNIA.misi.length * 3; });
   }
 
-  function alamatMisi(no, d) { return '#/misi/' + (d || DUNIA).no + '/' + no; }
-  function alamatPeta(d) { return '#/peta/' + (d || DUNIA).no; }
+  function awalan(d) { return d.kat && d.kat !== 'dasar' ? '#/' + d.kat + '/' : '#/'; }
+  function alamatMisi(no, d) { d = d || DUNIA; return awalan(d) + 'misi/' + d.no + '/' + no; }
+  function alamatPeta(d) { d = d || DUNIA; return awalan(d) + 'peta/' + d.no; }
 
   // ---------- Peta dunia ----------
   const BENTUK_PULAU = {
@@ -90,6 +110,42 @@ window.KK = window.KK || {};
         '<ellipse cx="770" cy="430" rx="62" ry="30" fill="#2C7DA0" stroke="#BDE7FA" stroke-width="4"/><text x="770" y="436" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="16" fill="#fff">Danau Toba</text>'
     }
   };
+
+  Object.assign(BENTUK_PULAU, {
+    bali: {
+      pasir: 'M120 215 C200 150 330 120 460 125 C580 128 690 150 760 200 C800 230 790 270 760 300 C730 340 700 380 640 420 C600 450 540 470 500 440 C460 410 420 390 360 375 C280 355 200 330 150 290 C105 260 95 235 120 215z',
+      darat: 'M140 222 C215 166 335 140 460 145 C575 148 676 168 740 212 C772 236 768 268 742 292 C712 326 684 364 630 400 C594 426 545 444 510 420 C470 392 428 372 366 356 C290 338 214 314 166 280 C128 254 120 236 140 222z',
+      warnaDarat: '#6DBE5A', laut: ['#5FD3E6', '#2E8BC0'],
+      hiasan: '<path d="M420 200 l40 -60 l40 60z" fill="#7A6A58"/><path d="M445 162 l15 -22 l15 22z" fill="#fff"/>' +
+        '<text x="400" y="235" font-family="Nunito, sans-serif" font-weight="800" font-size="15" fill="#fff">Gunung Agung</text>' +
+        '<g fill="#3F8E4A"><circle cx="250" cy="250" r="14"/><circle cx="600" cy="260" r="14"/></g>'
+    },
+    papua: {
+      pasir: 'M70 200 C140 150 200 175 240 210 C300 170 390 150 470 165 C560 180 640 210 720 240 C790 265 840 300 835 360 C830 420 800 470 760 490 C700 450 640 440 580 430 C500 415 430 400 360 370 C300 345 250 320 200 300 C160 330 110 330 80 300 C50 270 40 230 70 200z',
+      darat: 'M88 210 C148 168 198 190 236 226 C296 188 388 170 468 184 C556 198 634 228 710 256 C774 280 818 312 814 360 C810 412 784 452 752 468 C694 432 636 422 578 412 C500 398 432 382 366 354 C308 330 258 306 204 286 C168 312 120 312 96 288 C70 262 64 232 88 210z',
+      warnaDarat: '#3F9B62', laut: ['#45C8D8', '#1F6F9A'],
+      hiasan: '<path d="M480 250 l35 -45 l35 45z" fill="#8C8C8C"/><path d="M503 220 l12 -15 l12 15z" fill="#fff"/>' +
+        '<text x="450" y="280" font-family="Nunito, sans-serif" font-weight="800" font-size="15" fill="#fff">Puncak Jaya</text>' +
+        '<g fill="#1E5B3A"><circle cx="330" cy="290" r="16"/><circle cx="650" cy="330" r="16"/><circle cx="740" cy="400" r="14"/></g>' +
+        '<g fill="#7CC65A"><circle cx="60" cy="140" r="10"/><circle cx="95" cy="120" r="7"/><circle cx="35" cy="165" r="6"/></g>'
+    },
+    kalimantan: {
+      pasir: 'M300 110 C380 50 520 30 620 60 C700 30 790 50 815 115 C865 165 835 235 785 262 C815 325 772 405 700 437 C605 490 478 500 375 470 C280 448 205 405 186 332 C155 255 210 162 300 110z',
+      darat: 'M310 128 C385 74 518 56 615 84 C690 58 770 74 792 128 C836 172 810 230 762 254 C790 318 752 390 688 418 C598 466 480 474 382 446 C294 426 228 388 212 326 C186 258 232 176 310 128z',
+      warnaDarat: '#3E8E5A', laut: ['#4FC1C9', '#2A7F94'],
+      hiasan: '<path d="M760 250 C700 280 640 300 580 360 C540 400 500 420 450 450" stroke="#4FC1E0" stroke-width="12" fill="none" stroke-linecap="round" opacity=".85"/>' +
+        '<g fill="#1E5B3A"><circle cx="350" cy="240" r="22"/><circle cx="470" cy="210" r="18"/><circle cx="600" cy="220" r="22"/><circle cx="720" cy="140" r="16"/><circle cx="380" cy="420" r="18"/><circle cx="660" cy="380" r="16"/></g>' +
+        '<text x="250" y="300" font-family="Nunito, sans-serif" font-weight="800" font-size="16" fill="#fff" opacity=".9">Hutan Borneo</text>'
+    },
+    sulawesi: {
+      garis: [84, 58],
+      pasir: 'M800 82 L520 92 L385 125 L410 250 L335 470 M410 250 L560 300 L520 470 M440 220 L640 240 L700 330',
+      darat: 'M800 82 L520 92 L385 125 L410 250 L335 470 M410 250 L560 300 L520 470 M440 220 L640 240 L700 330',
+      warnaDarat: '#5CB88A', laut: ['#58CFE0', '#2377A0'],
+      hiasan: '<g fill="#2F8A5B"><circle cx="640" cy="88" r="12"/><circle cx="560" cy="300" r="12"/><circle cx="640" cy="240" r="12"/></g>' +
+        '<path d="M600 160 l40 -10 l-10 30z" fill="#fff" opacity=".85"/><text x="660" y="180" font-family="Nunito, sans-serif" font-weight="800" font-size="16" fill="#fff">Kapal pinisi</text>'
+    }
+  });
 
   // Peta tegak untuk layar HP. Ukuran 600 x 1000.
   function kompas(sudut) {
@@ -124,6 +180,41 @@ window.KK = window.KK || {};
       sahabat: { left: '3%', bottom: '2%', width: '20%' }
     }
   };
+  Object.assign(PETA_TEGAK, {
+    bali: {
+      pasir: 'M220 90 C300 70 380 110 420 180 C470 260 500 360 510 460 C520 560 520 660 480 740 C450 800 400 860 330 880 C280 895 240 860 220 800 C200 740 180 660 170 560 C160 460 140 360 140 260 C140 180 160 110 220 90z',
+      darat: 'M228 112 C298 94 368 128 404 192 C450 270 480 366 490 462 C500 560 500 656 462 732 C434 788 390 842 330 860 C288 872 256 842 240 790 C222 734 202 656 192 560 C182 462 162 362 162 262 C162 188 180 128 228 112z',
+      titik: [[250, 160], [360, 215], [310, 300], [230, 370], [330, 430], [430, 480], [350, 560], [250, 620], [360, 700], [330, 820]],
+      hiasan: '<path d="M380 330 l40 -60 l40 60z" fill="#7A6A58"/><path d="M405 292 l15 -22 l15 22z" fill="#fff"/>' + kompas(0) +
+        '<text x="200" y="955" font-family="Baloo 2, sans-serif" font-weight="800" font-size="34" fill="rgba(255,255,255,.75)" letter-spacing="10">BALI</text>',
+      sahabat: { right: '3%', bottom: '2%', width: '20%' }
+    },
+    papua: {
+      pasir: 'M260 60 C330 40 390 80 400 150 C440 200 470 280 480 360 C500 460 520 560 520 660 C520 760 500 850 450 900 C400 940 330 930 300 880 C270 830 230 780 200 720 C160 640 130 540 120 440 C110 340 120 250 150 180 C110 140 120 90 170 70 C200 60 230 60 260 60z',
+      darat: 'M262 82 C322 66 372 100 380 160 C420 210 450 286 460 362 C480 460 500 560 500 660 C500 756 482 838 436 884 C394 918 340 910 316 868 C288 820 250 772 220 712 C182 636 152 540 142 440 C132 344 142 256 172 186 C138 150 146 108 186 92 C210 84 236 82 262 82z',
+      titik: [[220, 130], [320, 175], [250, 260], [350, 330], [250, 410], [380, 470], [270, 560], [400, 620], [300, 710], [420, 820]],
+      hiasan: '<path d="M300 450 l35 -45 l35 45z" fill="#8C8C8C"/><path d="M323 420 l12 -15 l12 15z" fill="#fff"/>' + kompas(0) +
+        '<text x="180" y="975" font-family="Baloo 2, sans-serif" font-weight="800" font-size="34" fill="rgba(255,255,255,.75)" letter-spacing="10">PAPUA</text>',
+      sahabat: { right: '3%', bottom: '2%', width: '20%' }
+    },
+    kalimantan: {
+      pasir: 'M150 230 C200 150 300 110 380 140 C440 100 515 130 525 210 C565 290 525 360 485 400 C535 480 525 600 475 690 C425 790 330 855 240 835 C150 815 88 735 78 620 C68 500 58 400 88 320 C100 280 120 250 150 230z',
+      darat: 'M165 245 C212 170 302 132 378 160 C432 126 498 150 505 220 C540 292 502 356 462 396 C510 478 502 594 456 680 C410 772 328 832 244 814 C162 796 108 724 98 620 C90 506 82 404 108 330 C120 290 138 262 165 245z',
+      titik: [[200, 260], [330, 225], [440, 300], [330, 370], [200, 430], [170, 545], [300, 565], [420, 625], [330, 715], [240, 785]],
+      hiasan: '<path d="M480 400 C420 450 380 520 400 600 C410 660 380 720 330 760" stroke="#4FC1E0" stroke-width="12" fill="none" stroke-linecap="round" opacity=".85"/>' +
+        '<g fill="#1E5B3A"><circle cx="250" cy="330" r="20"/><circle cx="400" cy="200" r="16"/><circle cx="260" cy="650" r="20"/><circle cx="430" cy="520" r="14"/></g>' + kompas(0) +
+        '<text x="60" y="920" font-family="Baloo 2, sans-serif" font-weight="800" font-size="34" fill="rgba(255,255,255,.75)" letter-spacing="8">KALIMANTAN</text>',
+      sahabat: { right: '3%', bottom: '2%', width: '20%' }
+    },
+    sulawesi: {
+      garis: [84, 58],
+      pasir: 'M520 120 L300 135 L200 190 L250 430 L190 860 M250 430 L430 500 L420 860 M260 380 L490 400 L560 560',
+      titik: [[505, 122], [400, 128], [300, 136], [210, 195], [232, 305], [250, 420], [236, 530], [220, 640], [205, 750], [190, 858]],
+      hiasan: '<g fill="#2F8A5B"><circle cx="430" cy="500" r="14"/><circle cx="490" cy="400" r="12"/><circle cx="420" cy="760" r="14"/></g>' + kompas(0) +
+        '<text x="350" y="300" font-family="Baloo 2, sans-serif" font-weight="800" font-size="34" fill="rgba(255,255,255,.75)" letter-spacing="6">SULAWESI</text>',
+      sahabat: { right: '3%', bottom: '2%', width: '20%' }
+    }
+  });
   const layarTegak = window.matchMedia('(max-aspect-ratio: 3/4)');
   layarTegak.addEventListener('change', function () { if (!$('#layar-peta').hidden) bukaPeta(); });
   window.addEventListener('resize', ukurPeta);
@@ -152,9 +243,16 @@ window.KK = window.KK || {};
     $('.peta').style.aspectRatio = L + ' / ' + T;
     const putar = tegak && tegak.putar ? tegak.putar : '';
     $('#pulau-pasir').setAttribute('d', tegak && tegak.pasir || datar.pasir);
-    $('#pulau-darat').setAttribute('d', tegak && tegak.darat || datar.darat);
+    $('#pulau-darat').setAttribute('d', tegak && (tegak.darat || tegak.pasir) || datar.darat);
     ['#pulau-pasir', '#pulau-darat'].forEach(function (s) { if (putar) $(s).setAttribute('transform', putar); else $(s).removeAttribute('transform'); });
     $('#pulau-darat').setAttribute('fill', datar.warnaDarat);
+    // Pulau berbentuk lengan (Sulawesi) digambar sebagai garis tebal
+    const garis = datar.garis;
+    [['#pulau-pasir', '#F6E3B4', garis ? garis[0] : 0], ['#pulau-darat', datar.warnaDarat, garis ? garis[1] : 0]].forEach(function (p) {
+      const e = $(p[0]);
+      if (garis) { e.setAttribute('fill', 'none'); e.setAttribute('stroke', p[1]); e.setAttribute('stroke-width', p[2]); e.setAttribute('stroke-linecap', 'round'); e.setAttribute('stroke-linejoin', 'round'); }
+      else { e.setAttribute('fill', p[1]); e.removeAttribute('stroke'); }
+    });
     $('#peta-hiasan').innerHTML = tegak ? tegak.hiasan : datar.hiasan;
     $('#laut-atas').setAttribute('stop-color', datar.laut[0]);
     $('#laut-bawah').setAttribute('stop-color', datar.laut[1]);
@@ -217,7 +315,16 @@ window.KK = window.KK || {};
   }
 
   // ---------- Layar misi ----------
-  let ws = null, panggung = null, misi = null;
+  let ws = null, panggung = null, misi = null, petaTampil = null;
+  function warnaBlok2(t) {
+    const W = KK.WARNA2;
+    if (/ulangi|selama/.test(t)) return W.ulangi;
+    if (/jika/.test(t)) return W.jika;
+    if (/atur|ubah|katakan|var/.test(t)) return W.variabel;
+    if (/hitung|banding|angka/.test(t)) return W.hitung;
+    if (/sensor|bukan/.test(t)) return W.sensor;
+    return W.gerak;
+  }
   let gagal = 0, pakaiPetunjuk = false, berjalan = false;
 
   // Di HP, area Blockly disembunyikan dan diganti tampilan ringkas (laci tombol + deretan langkah bernomor).
@@ -228,6 +335,7 @@ window.KK = window.KK || {};
   function pasangWorkspace() {
     if (ws) return;
     KK.daftarBlok();
+    KK.daftarBlok2();
     buatWorkspace();
     panggung = new KK.Panggung($('#panggung'));
     window.addEventListener('resize', function () { if (ws) Blockly.svgResize(ws); });
@@ -236,8 +344,14 @@ window.KK = window.KK || {};
   }
 
   function aturModeHp() {
-    document.body.classList.toggle('mode-hp', layarHp.matches);
-    if (!layarHp.matches && ws) {
+    const hpDasar = layarHp.matches && !lanjutan();
+    document.body.classList.toggle('mode-hp', hpDasar);
+    document.body.classList.toggle('mode-hp-lanjut', layarHp.matches && lanjutan());
+    if (ws && misi) {
+      const skala = lanjutan() ? (layarHp.matches ? 0.62 : 1.05) : 1.4;
+      if (Math.abs(ws.getScale() - skala) > 0.01) { ws.setScale(skala); ws.updateToolbox(isiLaci()); }
+    }
+    if (!hpDasar && ws) {
       dipilih = null;
       $('.saran-ketuk').textContent = 'Ketuk blok untuk menambah';
       $('#tombol-hapus').textContent = '⌫ Hapus';
@@ -247,6 +361,7 @@ window.KK = window.KK || {};
   }
 
   function isiLaci() {
+    if (lanjutan()) return { kind: 'flyoutToolbox', contents: misi.blok.map(KK.isiLaci2) };
     return { kind: 'flyoutToolbox', contents: misi.blok.map(function (t) { return { kind: 'block', type: t }; }) };
   }
 
@@ -269,11 +384,22 @@ window.KK = window.KK || {};
       gambarHp();
       if (!berjalan) sembunyikanGelembung();
     });
+    // Menengah/Atas: blok yang dipilih anak menjadi tempat tujuan blok berikutnya
+    ws.addChangeListener(function (e) {
+      if (!lanjutan()) return;
+      if (e.type === Blockly.Events.SELECTED && e.newElementId && ws.getBlockById(e.newElementId)) {
+        if (e.newElementId === baruDitambah.id && Date.now() - baruDitambah.waktu < 600) return;
+        let b = ws.getBlockById(e.newElementId);
+        if (b.isShadow() && b.getParent()) b = b.getParent();
+        if (b.id !== fokusId) aturFokus(b.type === 'kk_mulai' ? null : b.id);
+      } else if (e.type === Blockly.Events.CLICK && e.targetType === 'workspace') aturFokus(null);
+      else if (e.type === Blockly.Events.BLOCK_DELETE && e.blockId === fokusId) fokusId = null;
+    });
     // Ketuk blok di laci: blok langsung masuk ke akhir urutan (seret tetap bisa untuk menyisipkan).
     ws.getFlyout().getWorkspace().addChangeListener(function (e) {
       if (e.type !== Blockly.Events.CLICK || !e.blockId || berjalan) return;
       const asal = ws.getFlyout().getWorkspace().getBlockById(e.blockId);
-      if (asal) tambahDiAkhir(asal.type);
+      if (asal) { if (lanjutan()) tambahPintar(asal); else tambahDiAkhir(asal.type); }
     });
   }
 
@@ -281,6 +407,7 @@ window.KK = window.KK || {};
   function namaPendek(type) { return KK.NAMA_BLOK[type].replace('panah ', '').replace(' (ambil)', ''); }
 
   function isiLaciHp() {
+    if (lanjutan()) return;
     const laci = $('#hp-laci');
     laci.innerHTML = '';
     misi.blok.forEach(function (type) {
@@ -297,7 +424,7 @@ window.KK = window.KK || {};
   }
 
   function gambarHp() {
-    if (!ws || !misi || !layarHp.matches) return;
+    if (!ws || !misi || !layarHp.matches || lanjutan()) return;
     const wadah = $('#hp-program');
     const mulai = ws.getTopBlocks(false).find(function (b) { return b.type === 'kk_mulai'; });
     if (dipilih && !ws.getBlockById(dipilih)) dipilih = null;
@@ -347,6 +474,60 @@ window.KK = window.KK || {};
     return b;
   }
 
+  /** Menengah & Atas: blok yang diketuk masuk ke tempat yang paling masuk akal.
+   * Blok terpilih berupa ulangi/jika/selama: masuk ke dalamnya. Blok biasa terpilih: disisipkan sesudahnya.
+   * Blok nilai (angka, variabel, syarat): mengisi lubang kosong pertama di blok terpilih. */
+  let fokusId = null, baruDitambah = { id: null, waktu: 0 };
+  function aturFokus(id) {
+    const lama = fokusId && ws.getBlockById(fokusId);
+    if (lama && lama.getSvgRoot()) lama.getSvgRoot().classList.remove('kk-fokus');
+    fokusId = id;
+    const b = id && ws.getBlockById(id);
+    if (b && b.getSvgRoot()) b.getSvgRoot().classList.add('kk-fokus');
+    setTimeout(function () { const s = fokusId && ws.getBlockById(fokusId); if (s && s.select) s.select(); }, 0);
+  }
+  function tambahPintar(asal) {
+    const data = Blockly.serialization.blocks.save(asal, { addCoordinates: false, addNextBlocks: false });
+    const pilih = fokusId && ws.getBlockById(fokusId);
+    const sasaran = pilih && !pilih.isShadow() ? pilih : null;
+    const baru = Blockly.serialization.blocks.append(data, ws);
+    let tersambung = false;
+    if (baru.outputConnection) {
+      const cari = function (b) {
+        if (!b) return null;
+        for (const inp of b.inputList) {
+          const c = inp.connection;
+          if (c && c.type === Blockly.INPUT_VALUE && (!c.targetBlock() || c.targetBlock().isShadow()) && c.checkType && c.checkType(baru.outputConnection)) return c;
+        }
+        return null;
+      };
+      const c = cari(sasaran);
+      if (c) { c.connect(baru.outputConnection); tersambung = true; }
+    } else if (sasaran && sasaran.getInput && sasaran.getInput('ISI') && sasaran.type !== 'kk_mulai') {
+      let ekor = sasaran.getInputTargetBlock('ISI');
+      if (!ekor) sasaran.getInput('ISI').connection.connect(baru.previousConnection);
+      else { while (ekor.getNextBlock()) ekor = ekor.getNextBlock(); ekor.nextConnection.connect(baru.previousConnection); }
+      tersambung = true;
+    } else if (sasaran && sasaran.nextConnection && !sasaran.outputConnection && sasaran.type !== 'kk_mulai') {
+      sasaran.nextConnection.connect(baru.previousConnection);
+      tersambung = true;
+    }
+    if (!tersambung && baru.previousConnection) {
+      const ekor = blokTerakhir();
+      if (ekor) ekor.nextConnection.connect(baru.previousConnection);
+    } else if (!tersambung) {
+      baru.moveBy(260, 40 + Math.random() * 60);
+    }
+    KK.Suara.efek('klik');
+    baruDitambah = { id: baru.id, waktu: Date.now() };
+    const akar = baru.getSvgRoot();
+    if (akar) { akar.classList.add('kk-blok-masuk'); setTimeout(function () { akar.classList.remove('kk-blok-masuk'); }, 400); }
+    if (baru.getInput && baru.getInput('ISI')) aturFokus(baru.id); // blok wadah baru langsung terpilih, siap diisi
+    else if (!sasaran || baru.outputConnection) { /* fokus tetap */ }
+    else if (sasaran && !sasaran.getInput('ISI')) aturFokus(baru.id); // blok biasa: blok berikutnya menyusul sesudahnya
+    if (ws.scrollBoundsIntoView) ws.scrollBoundsIntoView(baru.getBoundingRectangle());
+  }
+
   function tambahDiAkhir(type) {
     const ekor = blokTerakhir();
     if (!ekor) return;
@@ -373,8 +554,18 @@ window.KK = window.KK || {};
     KK.Suara.efek('klik');
   }
 
+  function lanjutan() { return DUNIA && DUNIA.kat && DUNIA.kat !== 'dasar'; }
+  function ambilPohon() {
+    if (!ws) return [];
+    return KK.pohonDari(ws.getTopBlocks(false).find(function (b) { return b.type === 'kk_mulai'; }));
+  }
+  function perbaruiKode() {
+    const k = $('#kode-teks');
+    if (k && DUNIA.kat === 'atas') k.textContent = KK.kodePython(ambilPohon());
+  }
   function hitungBlok() {
-    const n = ambilProgram().length;
+    const n = lanjutan() ? KK.hitungBlok2(ambilPohon()) : ambilProgram().length;
+    perbaruiKode();
     $('#jumlah-blok').textContent = n;
     $('#target-blok').textContent = misi ? misi.bintang3 : '-';
   }
@@ -393,6 +584,10 @@ window.KK = window.KK || {};
 
   function bukaMisi(no) {
     misi = DUNIA.misi[no - 1];
+    petaTampil = misi;
+    KK.varMisi = misi.variabel && misi.variabel.length ? misi.variabel : ['skor'];
+    KK.sensorMisi = misi.sensor || Object.keys(KK.NAMA_SENSOR);
+    document.body.dataset.kat = DUNIA.kat || 'dasar';
     tampil('layar-misi');
     $('#dialog-menang').hidden = true;
     pasangWorkspace();
@@ -408,9 +603,13 @@ window.KK = window.KK || {};
     ws.updateToolbox(isiLaci());
     dipilih = null; salahId = null;
     isiLaciHp();
+    fokusId = null;
     ws.clear();
     const susunan = { type: 'kk_mulai', x: 30, y: 30, deletable: false };
-    if (misi.programAwal) {
+    if (misi.programAwal && lanjutan()) {
+      const awal = KK.keBlockly(misi.programAwal);
+      if (awal) susunan.next = { block: awal };
+    } else if (misi.programAwal) {
       let ekor = susunan;
       misi.programAwal.forEach(function (t) {
         const blk = { type: t };
@@ -423,6 +622,9 @@ window.KK = window.KK || {};
     hitungBlok();
 
     panggung.muat(misi, DUNIA.tema);
+    aturModeHp();
+    $('#kode-panel').hidden = true;
+    $('#tombol-kode').hidden = DUNIA.kat !== 'atas';
     $('#tombol-jalankan').disabled = false;
     tampilkanCerita();
   }
@@ -443,7 +645,9 @@ window.KK = window.KK || {};
       misi.blokBaru.forEach(function (t) {
         const s = document.createElement('span');
         s.className = 'contoh-blok ' + (t.indexOf('kartu') >= 0 ? 'kartu' : 'gerak');
-        s.innerHTML = '<img alt="" src="' + KK.ikonBlok(t) + '"><b>' + KK.NAMA_BLOK[t] + '</b>';
+        const ikon = KK.ikonBlok(t);
+        if (!ikon && KK.WARNA2) s.style.background = warnaBlok2(t);
+        s.innerHTML = (ikon ? '<img alt="" src="' + ikon + '">' : '') + '<b>' + KK.NAMA_BLOK[t] + '</b>';
         baru.appendChild(s);
       });
     }
@@ -476,9 +680,17 @@ window.KK = window.KK || {};
     sembunyikanGelembung();
     bersihkanSorot();
     panggung.reset();
-    const program = ambilProgram();
-    const hasil = KK.simulasi(misi, program);
+    const program = lanjutan() ? ambilPohon() : ambilProgram();
+    const hasil = lanjutan() ? KK.simulasi2(misi, program) : KK.simulasi(misi, program);
+    // Program diuji di peta lain (varian) dan gagal di sana: tampilkan peta itu.
+    const petaMain = hasil.peta || misi;
+    if (petaMain !== petaTampil) { panggung.muat(petaMain, DUNIA.tema); petaTampil = petaMain; }
 
+    if (document.body.classList.contains('blok-besar')) {
+      document.body.classList.remove('blok-besar');
+      $('#tombol-besarkan').textContent = '⤢ Perbesar';
+      setTimeout(function () { Blockly.svgResize(ws); }, 30);
+    }
     berjalan = true;
     document.body.classList.add('sedang-jalan');
     $('#tombol-jalankan').disabled = true;
@@ -585,6 +797,27 @@ window.KK = window.KK || {};
   // ---------- Tombol ----------
   function pasangTombol() {
     $('#tombol-main').addEventListener('click', function () { KK.Suara.efek('klik'); location.hash = alamatPeta(duniaTerakhirTerbuka()); });
+    pilihKategori(KAT.id);
+    document.querySelectorAll('.kartu-kat').forEach(function (k) {
+      const kosong = !KATEGORI[k.dataset.kat].dunia.length;
+      if (kosong) { k.disabled = true; k.querySelector('small').textContent = 'Segera hadir'; }
+      k.addEventListener('click', function () {
+        KK.Suara.efek('klik');
+        pilihKategori(k.dataset.kat);
+        perbaruiKoin();
+      });
+    });
+    $('#tombol-kode').addEventListener('click', function () {
+      const p = $('#kode-panel');
+      p.hidden = !p.hidden;
+      $('#tombol-kode').textContent = p.hidden ? '</> Lihat kode' : '✕ Tutup kode';
+      perbaruiKode();
+    });
+    $('#tombol-besarkan').addEventListener('click', function () {
+      const besar = document.body.classList.toggle('blok-besar');
+      $('#tombol-besarkan').textContent = besar ? '⤡ Lihat papan' : '⤢ Perbesar';
+      setTimeout(function () { Blockly.svgResize(ws); }, 30);
+    });
     $('#tombol-jalankan').addEventListener('click', jalankan);
     $('#tombol-hapus').addEventListener('click', hapusTerakhir);
     $('#hp-program').addEventListener('click', function (e) {
