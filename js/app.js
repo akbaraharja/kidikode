@@ -22,7 +22,8 @@ window.KK = window.KK || {};
   }
   let DUNIA = SEMUA_DUNIA[0]; // dunia yang sedang dibuka
   const params = new URLSearchParams(location.search);
-  const BUKA_SEMUA = params.get('semua') === '1';
+  // ?semua=1 hanya untuk uji di komputer sendiri (localhost), tidak berlaku di situs.
+  const BUKA_SEMUA = params.get('semua') === '1' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 
   // ---------- Progres (disimpan di perangkat) ----------
   const KUNCI = 'kidikode.progres.v1';
@@ -57,8 +58,50 @@ window.KK = window.KK || {};
     $('#beli-teks').textContent = asal === 'dunia'
       ? 'Dunia ini terbuka di versi lengkap. Minta Ayah atau Ibu membuka semua dunia, ya!'
       : 'Hebat, kamu sudah mencoba ' + MISI_GRATIS + ' misi gratis! Misi berikutnya terbuka di versi lengkap. Minta Ayah atau Ibu membuka semua dunia, ya!';
+    // gerbang orang tua: soal perkalian sederhana supaya anak tidak langsung ke halaman pembayaran
+    const a = 6 + Math.floor(Math.random() * 4), b = 6 + Math.floor(Math.random() * 4);
+    $('#soal-ortu').textContent = a + ' × ' + b;
+    $('#gerbang-ortu').dataset.jawab = a * b;
+    $('#jawab-ortu').value = '';
+    $('#gerbang-ortu').hidden = false;
+    $('#area-ortu').hidden = true;
+    $('#pesan-aktivasi').textContent = '';
     d.hidden = false;
     KK.Suara.ucap($('#beli-teks').textContent);
+  }
+  function bukaAreaOrtu() {
+    if (Number($('#jawab-ortu').value) !== Number($('#gerbang-ortu').dataset.jawab)) {
+      $('#jawab-ortu').classList.add('salah');
+      setTimeout(function () { $('#jawab-ortu').classList.remove('salah'); }, 600);
+      return;
+    }
+    const P = KK.PENGATURAN || {};
+    $('#gerbang-ortu').hidden = true;
+    $('#area-ortu').hidden = false;
+    $('#beli-belum').hidden = !!P.linkBeli;
+    $('#tombol-beli').hidden = !P.linkBeli;
+    if (P.linkBeli) $('#tombol-beli').href = P.linkBeli;
+    $('#form-aktivasi').hidden = !P.apiAktivasi;
+  }
+  async function aktifkan(e) {
+    e.preventDefault();
+    const kode = $('#kode-aktivasi').value.trim();
+    const pesan = $('#pesan-aktivasi');
+    if (!kode) { pesan.textContent = 'Masukkan kode aktivasinya dulu.'; return; }
+    pesan.textContent = 'Memeriksa kode…';
+    try {
+      const r = await fetch(KK.PENGATURAN.apiAktivasi, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kode: kode }) });
+      const h = await r.json();
+      if (h.aktif) {
+        localStorage.setItem(KUNCI_LUNAS, '1');
+        localStorage.setItem('kidikode.kode', kode);
+        pesan.textContent = 'Berhasil! Semua dunia sudah terbuka.';
+        KK.Suara.efek('menang');
+        setTimeout(function () { $('#dialog-beli').hidden = true; rute(); }, 1200);
+      } else pesan.textContent = h.pesan || 'Kode belum bisa dipakai.';
+    } catch (err) {
+      pesan.textContent = 'Tidak bisa terhubung. Periksa internet, lalu coba lagi.';
+    }
   }
   function totalBintang(d) {
     if (!d) return SEMUA_DUNIA.reduce(function (n, x) { return n + totalBintang(x); }, 0);
@@ -859,6 +902,9 @@ window.KK = window.KK || {};
     $('#tombol-ayo').addEventListener('click', function () {
       KK.Suara.efek('klik'); $('#dialog-cerita').hidden = true; Blockly.svgResize(ws);
     });
+    $('#tombol-gerbang').addEventListener('click', bukaAreaOrtu);
+    $('#jawab-ortu').addEventListener('keydown', function (e) { if (e.key === 'Enter') bukaAreaOrtu(); });
+    $('#form-aktivasi').addEventListener('submit', aktifkan);
     $('#tombol-tutup-beli').addEventListener('click', function () { KK.Suara.efek('klik'); $('#dialog-beli').hidden = true; });
     $('#tombol-ulangi-misi').addEventListener('click', function () { $('#dialog-menang').hidden = true; bukaMisi(misi.no); });
     $('#tombol-lanjut').addEventListener('click', function () { $('#dialog-menang').hidden = true; location.hash = misi.no < DUNIA.misi.length ? alamatMisi(misi.no + 1) : alamatPeta(SEMUA_DUNIA[DUNIA.no]); });

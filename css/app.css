@@ -381,3 +381,15 @@ body.mode-hp-lanjut.blok-besar .panggung-wadah, body.mode-hp-lanjut.blok-besar .
 .kotak-ortu { background: #fff; border: 2px dashed var(--kk-kunyit); border-radius: 18px; padding: 12px 16px; text-align: left; font-size: 15px; }
 .kotak-ortu p { margin: 6px 0 0; }
 .titik-misi.berbayar { background: #E7C46A; box-shadow: 0 6px 0 #B8902F; cursor: pointer; }
+
+.gerbang-ortu { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.gerbang-ortu input, .baris-aktivasi input { font: 700 18px var(--kk-font-teks); padding: 8px 10px; border: 2px solid #D9C49A; border-radius: 12px; min-height: 44px; }
+.gerbang-ortu input { width: 90px; }
+.gerbang-ortu input.salah { border-color: var(--kk-terakota); animation: goyang .3s; }
+@keyframes goyang { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+#area-ortu { display: grid; gap: 10px; margin-top: 10px; }
+#tombol-beli { justify-self: start; text-decoration: none; }
+.form-aktivasi { display: grid; gap: 6px; }
+.baris-aktivasi { display: flex; gap: 8px; }
+.baris-aktivasi input { flex: 1; min-width: 0; text-transform: uppercase; }
+.pesan-aktivasi { margin: 0; font-weight: 700; color: var(--kk-laut-tua); min-height: 1.2em; }

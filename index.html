@@ -14,6 +14,7 @@
   <!-- Editor blok: Blockly (Apache-2.0), versi dikunci -->
   <script src="https://cdn.jsdelivr.net/npm/blockly@12.1.0/blockly_compressed.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/blockly@12.1.0/msg/id.js"></script>
+  <script src="js/pengaturan.js"></script>
   <script src="js/misi-dunia1.js"></script>
   <script src="js/misi-dunia2.js"></script>
   <script src="js/blok.js"></script>
@@ -162,7 +163,20 @@
       <div class="kotak-ortu">
         <b>Untuk orang tua</b>
         <p>Versi lengkap membuka semua dunia di ketiga kelompok umur, sekali bayar <b>Rp99rb</b> untuk satu keluarga, bukan langganan. Dunia baru berikutnya juga tanpa biaya tambahan.</p>
-        <p>Pembayaran segera dibuka. Info lengkap: <b>kidikode.com</b></p>
+        <div id="gerbang-ortu" class="gerbang-ortu">
+          <label for="jawab-ortu">Orang tua, jawab dulu: <b id="soal-ortu"></b> = </label>
+          <input id="jawab-ortu" type="number" inputmode="numeric" autocomplete="off">
+          <button id="tombol-gerbang" class="tombol tombol-kedua" type="button">Lanjut</button>
+        </div>
+        <div id="area-ortu" hidden>
+          <p id="beli-belum">Pembayaran segera dibuka. Info lengkap: <b>kidikode.com</b></p>
+          <a id="tombol-beli" class="tombol" href="#" target="_blank" rel="noopener" hidden>Beli versi lengkap Rp99rb</a>
+          <form id="form-aktivasi" class="form-aktivasi" hidden>
+            <label for="kode-aktivasi">Sudah membeli? Masukkan kode aktivasi dari Mayar:</label>
+            <div class="baris-aktivasi"><input id="kode-aktivasi" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kode aktivasi"><button class="tombol" type="submit">Aktifkan</button></div>
+            <p id="pesan-aktivasi" class="pesan-aktivasi" role="status"></p>
+          </form>
+        </div>
       </div>
       <div class="baris-tombol"><button id="tombol-tutup-beli" class="tombol">Oke, kembali ke peta</button></div>
     </div>
