@@ -45,13 +45,28 @@ window.KK = window.KK || {};
     if (!duniaTerbuka(d)) return false;
     return BUKA_SEMUA || no === 1 || bintangMisi(no - 1, d) > 0;
   }
+  // ---------- Versi gratis ----------
+  // Gratis: 5 misi pertama Dunia 1 di setiap kelompok umur. Sisanya terbuka setelah orang tua membayar.
+  const MISI_GRATIS = 5;
+  const KUNCI_LUNAS = 'kidikode.lunas';
+  function lunas() { return BUKA_SEMUA || localStorage.getItem(KUNCI_LUNAS) === '1'; }
+  function gratis(no, d) { d = d || DUNIA; return d.no === 1 && no <= MISI_GRATIS; }
+  function perluBayar(no, d) { return !lunas() && !gratis(no, d); }
+  function tampilkanAjakanBeli(asal) {
+    const d = $('#dialog-beli');
+    $('#beli-teks').textContent = asal === 'dunia'
+      ? 'Dunia ini terbuka di versi lengkap. Minta Ayah atau Ibu membuka semua dunia, ya!'
+      : 'Hebat, kamu sudah mencoba ' + MISI_GRATIS + ' misi gratis! Misi berikutnya terbuka di versi lengkap. Minta Ayah atau Ibu membuka semua dunia, ya!';
+    d.hidden = false;
+    KK.Suara.ucap($('#beli-teks').textContent);
+  }
   function totalBintang(d) {
     if (!d) return SEMUA_DUNIA.reduce(function (n, x) { return n + totalBintang(x); }, 0);
     return d.misi.reduce(function (n, m) { return n + bintangMisi(m.no, d); }, 0);
   }
   function duniaTerakhirTerbuka() {
     let hasil = SEMUA_DUNIA[0];
-    SEMUA_DUNIA.forEach(function (d) { if (duniaTerbuka(d)) hasil = d; });
+    SEMUA_DUNIA.forEach(function (d) { if (duniaTerbuka(d) && (d.no === 1 || lunas())) hasil = d; });
     return hasil;
   }
 
@@ -71,12 +86,16 @@ window.KK = window.KK || {};
     let m = h.match(/^misi\/(?:(\d+)\/)?(\d+)$/);
     if (m) {
       const d = SEMUA_DUNIA[(+m[1] || 1) - 1];
-      if (d && d.misi[+m[2] - 1] && terbuka(+m[2], d)) { DUNIA = d; return bukaMisi(+m[2]); }
+      if (d && d.misi[+m[2] - 1] && terbuka(+m[2], d)) {
+        DUNIA = d;
+        if (perluBayar(+m[2], d)) { bukaPeta(); return tampilkanAjakanBeli('misi'); }
+        return bukaMisi(+m[2]);
+      }
     }
     m = h.match(/^peta(?:\/(\d+))?$/);
     if (m) {
       const d = SEMUA_DUNIA[(+m[1] || 1) - 1];
-      if (d && duniaTerbuka(d)) { DUNIA = d; return bukaPeta(); }
+      if (d && duniaTerbuka(d)) { DUNIA = d; bukaPeta(); if (d.no > 1 && !lunas()) tampilkanAjakanBeli('dunia'); return; }
       DUNIA = SEMUA_DUNIA[0]; return bukaPeta();
     }
     tampil('layar-beranda');
@@ -269,9 +288,10 @@ window.KK = window.KK || {};
       const buka = duniaTerbuka(d);
       const t = document.createElement('button');
       t.className = 'tab-dunia' + (d === DUNIA ? ' aktif' : '') + (buka ? '' : ' terkunci');
-      t.innerHTML = (buka ? '' : '🔒 ') + 'Dunia ' + d.no + ' <small>' + d.pulau + '</small>';
+      t.innerHTML = (buka && (d.no === 1 || lunas()) ? '' : '🔒 ') + 'Dunia ' + d.no + ' <small>' + d.pulau + '</small>';
       t.setAttribute('aria-label', 'Dunia ' + d.no + ' ' + d.nama + (buka ? '' : ' (terkunci, selesaikan Misi Bos dunia sebelumnya)'));
       t.addEventListener('click', function () {
+        if (d.no > 1 && !lunas()) { KK.Suara.efek('klik'); tampilkanAjakanBeli('dunia'); return; }
         if (!buka) {
           KK.Suara.ucap('Selesaikan Misi Bos di Dunia ' + (d.no - 1) + ' dulu, ya!');
           return;
@@ -294,11 +314,12 @@ window.KK = window.KK || {};
 
     let berikut = null;
     DUNIA.misi.forEach(function (m, i) {
-      const buka = terbuka(m.no);
+      const bayar = perluBayar(m.no);
+      const buka = terbuka(m.no) && !bayar;
       const b = bintangMisi(m.no);
       if (buka && !b && berikut === null) berikut = m.no;
       const tombol = document.createElement('button');
-      tombol.className = 'titik-misi' + (buka ? '' : ' terkunci') + (b ? ' selesai' : '') + (m.jenis === 'Bos' ? ' bos' : '');
+      tombol.className = 'titik-misi' + (buka ? '' : ' terkunci') + (bayar ? ' berbayar' : '') + (b ? ' selesai' : '') + (m.jenis === 'Bos' ? ' bos' : '');
       tombol.style.left = (TITIK[i][0] / L * 100) + '%';
       tombol.style.top = (TITIK[i][1] / T * 100) + '%';
       tombol.setAttribute('aria-label', 'Misi ' + m.no + ': ' + m.judul + (buka ? '' : ' (terkunci)'));
@@ -307,6 +328,7 @@ window.KK = window.KK || {};
         '<span class="bintang-kecil">' + [1, 2, 3].map(function (n) { return '<i class="' + (n <= b ? 'isi' : '') + '">★</i>'; }).join('') + '</span>' +
         '<span class="judul-kecil">' + m.judul + '</span>';
       if (buka) tombol.addEventListener('click', function () { KK.Suara.efek('klik'); location.hash = alamatMisi(m.no); });
+      else if (bayar) tombol.addEventListener('click', function () { KK.Suara.efek('klik'); tampilkanAjakanBeli('misi'); });
       wadah.appendChild(tombol);
     });
     document.querySelectorAll('.titik-misi').forEach(function (t, i) {
@@ -837,6 +859,7 @@ window.KK = window.KK || {};
     $('#tombol-ayo').addEventListener('click', function () {
       KK.Suara.efek('klik'); $('#dialog-cerita').hidden = true; Blockly.svgResize(ws);
     });
+    $('#tombol-tutup-beli').addEventListener('click', function () { KK.Suara.efek('klik'); $('#dialog-beli').hidden = true; });
     $('#tombol-ulangi-misi').addEventListener('click', function () { $('#dialog-menang').hidden = true; bukaMisi(misi.no); });
     $('#tombol-lanjut').addEventListener('click', function () { $('#dialog-menang').hidden = true; location.hash = misi.no < DUNIA.misi.length ? alamatMisi(misi.no + 1) : alamatPeta(SEMUA_DUNIA[DUNIA.no]); });
     $('#tombol-ke-beranda').addEventListener('click', function () { $('#dialog-menang').hidden = true; location.hash = '#/'; });
