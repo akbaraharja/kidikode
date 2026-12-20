@@ -47,7 +47,7 @@ window.KK = window.KK || {};
     batu:
       '<g><circle cx="50" cy="50" r="30" fill="#FFF3B0" opacity=".7" class="kk-kilau"/>' +
       '<path d="M50 24 L70 44 L60 74 H40 L30 44z" fill="#FFC53D" stroke="#E09B00" stroke-width="3" stroke-linejoin="round"/>' +
-      '<path d="M50 24 L56 44 L50 74 M30 44 H70" stroke="#FFF7E8" stroke-width="2" opacity=".8"/></g>',
+      '<path d="M50 24 L56 44 L50 74 M30 44 H70" fill="none" stroke="#FFF7E8" stroke-width="2" opacity=".8"/></g>',
     mercusuar:
       '<g><path d="M38 86 L42 30 H58 L62 86z" fill="#FFF7E8" stroke="#1D2A4D" stroke-width="3" stroke-linejoin="round"/>' +
       '<path d="M40.5 50 H59.5 L60.5 64 H39.5z" fill="#E8603C"/><path d="M39 72 H61 L62 86 H38z" fill="#E8603C"/>' +
@@ -105,6 +105,16 @@ window.KK = window.KK || {};
     bukit: '',
     sawah: ''
   };
+
+  KK.GAMBAR = GAMBAR; // dipakai juga untuk stiker Tantangan Liburan
+
+  // Kelopak mata Piko (menutup mata di piko-netral.svg) dan bintang pusing di atas kepala.
+  const KEDIP = [42.5, 57.5].map(function (x) {
+    return '<circle cx="' + x + '" cy="32.8" r="4.6" fill="#1D2A4D"/><path d="M' + (x - 3.4) + ' 33.4q3.4 2.4 6.8 0" stroke="#7CF0FF" stroke-width="1.8" stroke-linecap="round" fill="none"/>';
+  }).join('');
+  const PUSING = [0, 1, 2].map(function (i) {
+    return '<g class="kk-bintang-pusing" style="animation-delay:' + (-i * 0.4) + 's"><path d="M0 -8l2.4 5 5.4.6-4 3.7 1.1 5.4L0 4l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z" fill="#FFC53D" stroke="#1D2A4D" stroke-width="1.5" stroke-linejoin="round"/></g>';
+  }).join('');
 
   const TEMA = {
     jawa: { latar: '#5E9E45', petak: ['#7CC65A', '#8FD16A'] },
@@ -209,6 +219,10 @@ window.KK = window.KK || {};
     const badan = el('g', { class: 'kk-piko-badan' });
     this.gambarPiko = el('image', { href: 'aset/maskot/piko-netral.svg', x: 14, y: 0, width: 72, height: 80 });
     badan.appendChild(this.gambarPiko);
+    this.kedip = el('g', { class: 'kk-kedip' }, KEDIP);
+    badan.appendChild(this.kedip);
+    this.pusing = el('g', { class: 'kk-pusing', transform: 'translate(50,6)' }, PUSING);
+    badan.appendChild(this.pusing);
     piko.appendChild(badan);
     piko.insertAdjacentHTML('beforeend', label('Piko', 80));
     if (this.penunjuk) piko.appendChild(this.penunjuk); // panah arah paling atas supaya selalu terlihat
@@ -287,7 +301,7 @@ window.KK = window.KK || {};
     void this.piko.getBoundingClientRect();
     this.piko.style.transition = '';
     this.ekspresi('netral');
-    this.pikoBadan.classList.remove('kk-goyang', 'kk-lompat', 'kk-kotor', 'kk-basah');
+    this.pikoBadan.classList.remove('kk-goyang', 'kk-joget', 'kk-melangkah', 'kk-kotor', 'kk-basah', 'kk-sedang-pusing');
     if (this.penunjuk) {
       this.sudut = { kanan: 0, bawah: 90, kiri: 180, atas: 270 }[m.piko.arah];
       this.penunjuk.style.transition = 'none';
@@ -305,7 +319,9 @@ window.KK = window.KK || {};
   };
 
   KK.Panggung.prototype.ekspresi = function (nama) {
-    if (this.gambarPiko) this.gambarPiko.setAttribute('href', 'aset/maskot/piko-' + nama + '.svg');
+    if (!this.gambarPiko) return;
+    this.gambarPiko.setAttribute('href', 'aset/maskot/piko-' + nama + '.svg');
+    this.kedip.style.display = nama === 'netral' ? '' : 'none'; // mata ekspresi lain bentuknya berbeda
   };
 
   function tunggu(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -326,7 +342,9 @@ window.KK = window.KK || {};
       case 'jalan':
         this._geser(l.x, l.y);
         KK.Suara.efek('langkah');
-        await tunggu(v);
+        this.pikoBadan.style.animationDuration = Math.min(v, 480) + 'ms';
+        await this._kelasSesaat(this.pikoBadan, 'kk-melangkah', v);
+        this.pikoBadan.style.animationDuration = '';
         if (l.cat) this._cat(l.x, l.y);
         break;
       case 'bentur':
@@ -335,7 +353,8 @@ window.KK = window.KK || {};
         KK.Suara.efek('bentur');
         this._geser(l.x, l.y);
         this.ekspresi('bingung');
-        await this._kelasSesaat(this.pikoBadan, 'kk-goyang', 500);
+        this.pikoBadan.classList.add('kk-sedang-pusing');
+        await this._kelasSesaat(this.pikoBadan, 'kk-goyang', 700);
         break;
       case 'belok':
         this.sudut += l.ke === 'kanan' ? 90 : -90;
@@ -424,7 +443,8 @@ window.KK = window.KK || {};
     }
     this.ekspresi('senang');
     this.svg.classList.add('kk-menang');
-    await this._kelasSesaat(this.pikoBadan, 'kk-lompat', 900);
+    this.pikoBadan.classList.add('kk-joget'); // terus menari di belakang dialog sampai papan diatur ulang
+    await tunggu(1300);
   };
 
   /** Program salah: petak tempat Piko berhenti berkedip merah, lalu Piko kembali ke awal. */

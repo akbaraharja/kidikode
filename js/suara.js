@@ -90,16 +90,22 @@ KK.Suara = (function () {
       speechSynthesis.speak(u);
     },
     diam: function () { if ('speechSynthesis' in window) speechSynthesis.cancel(); },
-    efek: function (nama) {
+    /** ke: urutan bunyi (bintang ke-1, 2, 3 bernada makin tinggi). */
+    efek: function (nama, ke) {
       if (!aktif) return;
       switch (nama) {
         case 'langkah': nada(520, 0, 0.09, 'triangle', 0.12); break;
         case 'ambil': nada(660, 0, 0.1, 'sine'); nada(990, 0.08, 0.16, 'sine'); break;
         case 'bentur': nada(180, 0, 0.18, 'square', 0.08); nada(140, 0.1, 0.2, 'square', 0.06); break;
-        case 'menang': [523, 659, 784, 1047].forEach(function (f, i) { nada(f, i * 0.12, 0.3, 'triangle', 0.16); }); break;
+        case 'menang': 
+          // fanfar pendek: ta-ta-ta-taa, ta-taaa, dengan nada pengiring
+          [[523, 0, 0.14], [659, 0.12, 0.14], [784, 0.24, 0.14], [1047, 0.36, 0.34], [784, 0.66, 0.14], [1047, 0.8, 0.6]].forEach(function (n) { nada(n[0], n[1], n[2], 'triangle', 0.17); });
+          [[262, 0, 0.3], [330, 0.36, 0.3], [392, 0.8, 0.6], [659, 0.8, 0.6]].forEach(function (n) { nada(n[0], n[1], n[2], 'sine', 0.09); });
+          break;
         case 'belok': nada(440, 0, 0.08, 'triangle', 0.1); nada(587, 0.07, 0.1, 'triangle', 0.1); break;
         case 'klik': nada(800, 0, 0.05, 'sine', 0.08); break;
-        case 'bintang': nada(1175, 0, 0.18, 'sine', 0.14); break;
+        case 'bintang': { const f = [880, 1109, 1319][(ke || 1) - 1] || 1175; nada(f, 0, 0.16, 'triangle', 0.16); nada(f * 1.5, 0.07, 0.3, 'sine', 0.1); break; }
+        case 'stiker': nada(587, 0, 0.1, 'triangle', 0.14); nada(880, 0.1, 0.1, 'triangle', 0.14); nada(1175, 0.2, 0.35, 'triangle', 0.14); break;
       }
     }
   };

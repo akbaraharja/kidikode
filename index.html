@@ -28,6 +28,8 @@
   <script src="js/misi-atas2.js"></script>
   <script src="js/panggung.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/liburan.js"></script>
+  <script src="js/laporan.js"></script>
 </head>
 <body>
 
@@ -44,6 +46,12 @@
         <button class="kartu-kat" data-kat="atas" role="radio"><b>Atas</b><span>12–14 tahun</span><small>Variabel &amp; kode</small></button>
       </div>
       <button id="tombol-main" class="tombol tombol-besar">Ayo Main ▶</button>
+      <a id="kartu-liburan" class="kartu-liburan" href="#/tantangan">
+        <span id="liburan-stiker" class="liburan-stiker" aria-hidden="true"></span>
+        <span class="liburan-teks"><b>Tantangan Liburan</b><span id="liburan-status">14 hari, satu misi sehari</span></span>
+        <span class="liburan-panah" aria-hidden="true">▶</span>
+      </a>
+      <a id="tautan-ortu" class="tautan-ortu" href="#/ortu">👪 Laporan untuk orang tua</a>
       <div class="kenalan">
         <h2>Kenalan, yuk!</h2>
         <div class="kenalan-daftar">
@@ -87,6 +95,25 @@
     </div>
   </section>
 
+  <!-- ================= TANTANGAN LIBURAN ================= -->
+  <section id="layar-tantangan" class="layar layar-gulir" hidden>
+    <header class="bilah">
+      <a class="tombol-nav" href="#/" aria-label="Kembali ke beranda"><span>🏠</span> Beranda</a>
+      <div class="bilah-judul"><h1>Tantangan Liburan</h1><p>14 hari, satu misi baru setiap hari</p></div>
+      <button class="tombol-suara tombol-ikon" aria-label="Matikan suara">🔊</button>
+    </header>
+    <div id="isi-tantangan" class="isi-halaman"></div>
+  </section>
+
+  <!-- ================= LAPORAN ORANG TUA ================= -->
+  <section id="layar-ortu" class="layar layar-gulir" hidden>
+    <header class="bilah">
+      <a class="tombol-nav" href="#/" aria-label="Kembali ke beranda"><span>🏠</span> Beranda</a>
+      <div class="bilah-judul"><h1>Laporan Orang Tua</h1><p>Perkembangan belajar di perangkat ini</p></div>
+    </header>
+    <div id="isi-ortu" class="isi-halaman"></div>
+  </section>
+
   <!-- ================= LAYAR MISI ================= -->
   <section id="layar-misi" class="layar" hidden>
     <header class="bilah">
@@ -94,13 +121,19 @@
       <a class="tombol-nav" href="#/" aria-label="Kembali ke beranda"><span>🏠</span> Beranda</a>
       <div class="bilah-judul">
         <h1 id="judul-misi">Misi</h1>
-        <p><span id="jenis-misi"></span> · Blok: <b id="jumlah-blok">0</b> (⭐3 jika ≤ <b id="target-blok">-</b>)</p>
+        <p id="jenis-misi"></p>
       </div>
       <button id="tombol-dengar" class="tombol-ikon" aria-label="Dengar lagi">👂</button>
       <button class="tombol-suara tombol-ikon" aria-label="Matikan suara">🔊</button>
     </header>
     <main class="misi-isi">
       <div class="kolom-panggung">
+        <button id="nilai-misi" class="nilai-misi" type="button">
+          <span id="nilai-bintang" class="nilai-bintang" aria-hidden="true"></span>
+          <svg class="nilai-ikon" viewBox="0 0 28 22" aria-hidden="true"><path d="M3 4a2 2 0 0 1 2-2h3l2 3h5l2-3h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6l-2 3h-5l-2-3H5a2 2 0 0 1-2-2z" fill="#4C8BF5" stroke="#2F66C4" stroke-width="1.5"/></svg>
+          <span id="nilai-pip" class="nilai-pip" aria-hidden="true"></span>
+          <b id="nilai-angka" aria-hidden="true"></b>
+        </button>
         <button id="tujuan" class="tujuan" aria-label="Dengar tujuan misi"><span class="tujuan-label">Tujuan</span> <span id="tujuan-teks"></span></button>
         <div class="panggung-wadah">
           <div id="panggung"></div>
@@ -141,16 +174,19 @@
   </div>
 
   <div id="dialog-menang" class="dialog" hidden>
-    <div class="kartu-dialog">
-      <figure class="dialog-tokoh"><img class="dialog-maskot" src="aset/maskot/piko-senang.svg" alt=""><figcaption>Piko</figcaption></figure>
+    <div class="kartu-dialog kartu-menang">
+      <div class="sinar" aria-hidden="true"></div>
+      <figure class="dialog-tokoh"><img class="dialog-maskot piko-joget" src="aset/maskot/piko-senang.svg" alt=""><figcaption>Piko</figcaption></figure>
+      <h2 id="menang-judul"></h2>
       <div id="menang-bintang" class="bintang-besar"></div>
       <p id="menang-teks" class="cerita-teks"></p>
       <p id="menang-koin" class="koin-baru"></p>
-      <div class="baris-tombol">
-        <button id="tombol-ulangi-misi" class="tombol tombol-kedua">↺ Ulangi</button>
-        <button id="tombol-ke-beranda" class="tombol tombol-kedua">🏠 Beranda</button>
-        <button id="tombol-ke-peta" class="tombol tombol-kedua">Peta</button>
-        <button id="tombol-lanjut" class="tombol">Lanjut ▶</button>
+      <a id="menang-stiker" class="menang-stiker" href="#/tantangan" hidden></a>
+      <button id="tombol-lanjut" class="tombol tombol-besar tombol-berikutnya">Misi berikutnya ▶</button>
+      <div class="baris-tombol baris-kecil">
+        <button id="tombol-ulangi-misi" class="tombol tombol-kedua tombol-kecil">↺ Ulangi</button>
+        <button id="tombol-ke-peta" class="tombol tombol-kedua tombol-kecil">Peta</button>
+        <button id="tombol-ke-beranda" class="tombol tombol-kedua tombol-kecil">🏠 Beranda</button>
       </div>
     </div>
   </div>
@@ -183,5 +219,6 @@
   </div>
 
   <canvas id="konfeti" hidden></canvas>
+  <div id="cetak" aria-hidden="true"></div>
 </body>
 </html>

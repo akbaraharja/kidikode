@@ -121,6 +121,8 @@ window.KK = window.KK || {};
 
   function rute() {
     KK.Suara.diam();
+    hentikanPerayaan();
+    batalkanJalan();
     let h = location.hash.replace(/^#\/?/, '');
     // Kategori Dasar: #/misi/2/3, #/peta/2. Kategori lain diawali namanya: #/menengah/misi/1/3
     const k = h.match(/^(menengah|atas)\/(.*)$/);
@@ -141,8 +143,11 @@ window.KK = window.KK || {};
       if (d && duniaTerbuka(d)) { DUNIA = d; bukaPeta(); if (d.no > 1 && !lunas()) tampilkanAjakanBeli('dunia'); return; }
       DUNIA = SEMUA_DUNIA[0]; return bukaPeta();
     }
+    if (h === 'tantangan') { tampil('layar-tantangan'); return KK.Liburan.gambar(); }
+    if (h === 'ortu') { tampil('layar-ortu'); return KK.Laporan.gambar(); }
     tampil('layar-beranda');
     perbaruiKoin();
+    KK.Liburan.gambarBeranda();
   }
 
   function perbaruiKoin() {
@@ -631,8 +636,28 @@ window.KK = window.KK || {};
   function hitungBlok() {
     const n = lanjutan() ? KK.hitungBlok2(ambilPohon()) : ambilProgram().length;
     perbaruiKode();
-    $('#jumlah-blok').textContent = n;
-    $('#target-blok').textContent = misi ? misi.bintang3 : '-';
+    gambarNilai(n);
+  }
+
+  /** Bintang yang masih bisa didapat dan jumlah blok yang dipakai, dalam gambar. */
+  function gambarNilai(n) {
+    if (!misi) return;
+    const batas = misi.bintang3, lebih = n > batas;
+    const bisa = 1 + (pakaiPetunjuk ? 0 : 1) + (lebih ? 0 : 1);
+    $('#nilai-bintang').innerHTML = [1, 2, 3].map(function (i) { return '<i class="' + (i <= bisa ? 'isi' : '') + '">★</i>'; }).join('');
+    let pip = '';
+    for (let i = 1; i <= batas; i++) pip += '<i class="' + (i <= n ? 'isi' : '') + '"></i>';
+    $('#nilai-pip').innerHTML = pip;
+    $('#nilai-angka').textContent = n + '/' + batas;
+    const w = $('#nilai-misi');
+    w.classList.toggle('lebih', lebih);
+    w.setAttribute('aria-label', 'Bisa dapat ' + bisa + ' bintang. Blok terpakai ' + n + ', paling banyak ' + batas + ' untuk bintang penuh. Ketuk untuk penjelasan.');
+  }
+  function jelaskanNilai() {
+    if (berjalan || !misi) return;
+    const t = 'Selesaikan misi untuk dapat bintang. Pakai paling banyak ' + misi.bintang3 + ' blok dan tanpa petunjuk supaya bintangnya penuh!';
+    gelembung(t);
+    KK.Suara.ucap(t);
   }
 
   function ambilProgram() {
@@ -647,7 +672,18 @@ window.KK = window.KK || {};
     return program;
   }
 
+  // Nomor sesi berganti setiap anak pindah layar atau membuka misi, supaya program lama yang masih
+  // berjalan berhenti dan kemenangannya tidak muncul di misi lain.
+  let sesi = 0;
+  function batalkanJalan() {
+    sesi++;
+    berjalan = false;
+    document.body.classList.remove('sedang-jalan');
+    $('#dialog-menang').hidden = true;
+  }
+
   function bukaMisi(no) {
+    batalkanJalan();
     misi = DUNIA.misi[no - 1];
     petaTampil = misi;
     KK.varMisi = misi.variabel && misi.variabel.length ? misi.variabel : ['skor'];
@@ -660,7 +696,7 @@ window.KK = window.KK || {};
     $('#judul-misi').textContent = misi.no + '. ' + misi.judul;
     $('#tautan-peta').setAttribute('href', alamatPeta());
     $('#layar-misi').dataset.tema = DUNIA.tema;
-    $('#jenis-misi').textContent = misi.jenis;
+    $('#jenis-misi').textContent = 'Dunia ' + DUNIA.no + ' · ' + DUNIA.pulau;
     $('#tujuan-teks').textContent = misi.tujuanTeks;
     $('#cerita-tujuan').textContent = misi.tujuanTeks;
     sembunyikanGelembung();
@@ -756,6 +792,7 @@ window.KK = window.KK || {};
       $('#tombol-besarkan').textContent = '⤢ Perbesar';
       setTimeout(function () { Blockly.svgResize(ws); }, 30);
     }
+    const sesiIni = sesi;
     berjalan = true;
     document.body.classList.add('sedang-jalan');
     $('#tombol-jalankan').disabled = true;
@@ -763,22 +800,29 @@ window.KK = window.KK || {};
       ws.highlightBlock(l.blokId);
       sorotHp(l.blokId);
       await panggung.mainkan(l);
+      if (sesi !== sesiIni) return;
     }
     ws.highlightBlock(null);
     sorotHp(null);
+    if (hasil.berhasil) return menang(hasil);
     berjalan = false;
     document.body.classList.remove('sedang-jalan');
     $('#tombol-jalankan').disabled = false;
-
-    if (hasil.berhasil) return menang(hasil);
 
     // Gagal: Piko menyemangati, petunjuk bertingkat
     if (hasil.alasan !== 'kosong') gagal++;
     panggung.sedih();
     let teks = hasil.pesan;
+    const pusing = hasil.langkah.length && hasil.langkah[hasil.langkah.length - 1].aksi === 'bentur';
+    const noSalah = pusing && !lanjutan() ? program.findIndex(function (p) { return p.id === hasil.blokSalah; }) + 1 : 0;
+    if (pusing) teks += ' Piko jadi pusing!';
     if (gagal >= 2) {
       pakaiPetunjuk = true;
+      hitungBlok();
       teks += ' Petunjuk: ' + misi.petunjuk;
+    } else if (noSalah) {
+      // petunjuk ringan saat menabrak: tidak mengurangi bintang
+      teks += ' Coba ganti blok nomor ' + noSalah + ', ya.';
     } else if (hasil.alasan !== 'kosong') {
       teks += ' Tidak apa-apa, ayo coba lagi!';
     }
@@ -794,14 +838,15 @@ window.KK = window.KK || {};
   }
 
   async function menang(hasil) {
+    const sesiIni = sesi;
     KK.Suara.efek('menang');
-    await panggung.rayakan();
     let bintang = 1;
     if (!pakaiPetunjuk) bintang++;
     if (hasil.jumlahBlok <= misi.bintang3) bintang++;
 
     const id = idMisi(misi.no);
     const lama = (progres.misi[id] || {}).bintang || 0;
+    const stiker = KK.Liburan.catatMenang(DUNIA, misi, lama === 0);
     let koinBaru = 0;
     if (bintang > lama) {
       koinBaru = (bintang - lama) * 5 + (lama === 0 ? 5 : 0);
@@ -810,29 +855,50 @@ window.KK = window.KK || {};
       simpan();
     }
     perbaruiKoin();
+    // Progres dan stiker sudah tersimpan di atas; sesudah tarian, layar bisa saja sudah berganti.
+    await panggung.rayakan();
+    if (sesi !== sesiIni) return;
+    berjalan = false;
+    document.body.classList.remove('sedang-jalan');
+    $('#tombol-jalankan').disabled = false;
     konfeti();
 
     const d = $('#dialog-menang');
+    hentikanPerayaan();
+    const JEDA = 450; // jarak antarbintang (ms)
     $('#menang-bintang').innerHTML = [1, 2, 3].map(function (n) {
-      return '<i class="' + (n <= bintang ? 'isi' : '') + '" style="animation-delay:' + (n * 0.25) + 's">★</i>';
+      return '<span class="slot-bintang">★' + (n <= bintang ? '<i style="animation-delay:' + (n * JEDA - 200) + 'ms">★</i>' : '') + '</span>';
     }).join('');
     const pesan = [];
     const duniaBerikut = SEMUA_DUNIA[DUNIA.no];
     if (misi.jenis === 'Bos') {
       pesan.push('Mercusuar ' + DUNIA.pulau + ' menyala! Kamu hebat!');
       if (duniaBerikut) pesan.push('Dunia ' + duniaBerikut.no + ' ' + duniaBerikut.nama + ' sekarang terbuka!');
-    } else pesan.push(['Hore, berhasil!', 'Keren sekali!', 'Pintar!'][misi.no % 3]);
+    } else pesan.push(['Hore, berhasil!', 'Keren sekali!', 'Hebat, kamu bisa!'][misi.no % 3]);
     if (bintang < 3 && hasil.jumlahBlok > misi.bintang3) pesan.push('Bisa pakai ' + misi.bintang3 + ' blok saja? Coba lagi untuk bintang ketiga!');
     else if (bintang < 3) pesan.push('Coba lagi tanpa petunjuk untuk dapat bintang penuh!');
-    $('#menang-teks').textContent = pesan.join(' ');
+    $('#menang-judul').textContent = pesan[0];
+    $('#menang-teks').textContent = pesan.slice(1).join(' ');
+    $('#menang-teks').hidden = pesan.length < 2;
+    const s = $('#menang-stiker');
+    s.hidden = !stiker;
+    if (stiker) s.innerHTML = stiker.gambar + '<span><b>Stiker hari ke-' + stiker.ke + '!</b>' + (stiker.tamat ? 'Tantangan lulus. Ambil sertifikatmu ▶' : 'Lihat kalender stiker ▶') + '</span>';
     $('#menang-koin').textContent = koinBaru ? '+' + koinBaru + ' koin' : '';
     const terakhir = misi.no >= DUNIA.misi.length;
     $('#tombol-lanjut').hidden = terakhir && !duniaBerikut;
-    $('#tombol-lanjut').textContent = terakhir ? 'Dunia ' + (DUNIA.no + 1) + ' ▶' : 'Lanjut ▶';
+    $('#tombol-lanjut').textContent = terakhir ? 'Dunia ' + (DUNIA.no + 1) + ' ▶' : 'Misi berikutnya ▶';
     $('#tombol-ke-peta').textContent = terakhir ? 'Kembali ke peta' : 'Peta';
     d.hidden = false;
-    for (let i = 1; i <= bintang; i++) setTimeout(function () { KK.Suara.efek('bintang'); }, 250 * i + 200);
-    KK.Suara.ucap(pesan[0]);
+    for (let i = 1; i <= bintang; i++) nanti(function () { KK.Suara.efek('bintang', i); }, JEDA * i + 250);
+    if (stiker) nanti(function () { KK.Suara.efek('stiker'); }, JEDA * (bintang + 1) + 250);
+    nanti(function () { KK.Suara.ucap(pesan[0] + (stiker ? ' Kamu dapat stiker hari ke ' + stiker.ke + '!' : '')); }, JEDA * (bintang + 1) + (stiker ? 800 : 200));
+  }
+
+  let timerPerayaan = [];
+  function nanti(f, ms) { timerPerayaan.push(setTimeout(f, ms)); }
+  function hentikanPerayaan() {
+    timerPerayaan.forEach(clearTimeout);
+    timerPerayaan = [];
   }
 
   // ---------- Konfeti ----------
@@ -870,6 +936,7 @@ window.KK = window.KK || {};
         KK.Suara.efek('klik');
         pilihKategori(k.dataset.kat);
         perbaruiKoin();
+        KK.Liburan.gambarBeranda();
       });
     });
     $('#tombol-kode').addEventListener('click', function () {
@@ -906,7 +973,9 @@ window.KK = window.KK || {};
     $('#jawab-ortu').addEventListener('keydown', function (e) { if (e.key === 'Enter') bukaAreaOrtu(); });
     $('#form-aktivasi').addEventListener('submit', aktifkan);
     $('#tombol-tutup-beli').addEventListener('click', function () { KK.Suara.efek('klik'); $('#dialog-beli').hidden = true; });
-    $('#tombol-ulangi-misi').addEventListener('click', function () { $('#dialog-menang').hidden = true; bukaMisi(misi.no); });
+    $('#nilai-misi').addEventListener('click', jelaskanNilai);
+    $('#menang-stiker').addEventListener('click', function () { $('#dialog-menang').hidden = true; });
+    $('#tombol-ulangi-misi').addEventListener('click', function () { hentikanPerayaan(); $('#dialog-menang').hidden = true; bukaMisi(misi.no); });
     $('#tombol-lanjut').addEventListener('click', function () { $('#dialog-menang').hidden = true; location.hash = misi.no < DUNIA.misi.length ? alamatMisi(misi.no + 1) : alamatPeta(SEMUA_DUNIA[DUNIA.no]); });
     $('#tombol-ke-beranda').addEventListener('click', function () { $('#dialog-menang').hidden = true; location.hash = '#/'; });
     $('#tombol-ke-peta').addEventListener('click', function () { $('#dialog-menang').hidden = true; location.hash = alamatPeta(); });
@@ -964,6 +1033,13 @@ window.KK = window.KK || {};
     }
   }
 
-  KK.app = { ambilProgram: ambilProgram, get ws() { return ws; } };
+  KK.app = {
+    ambilProgram: ambilProgram, get ws() { return ws; },
+    // dipakai liburan.js dan laporan.js
+    get kategori() { return KAT; },
+    bintangMisi: bintangMisi, perluBayar: perluBayar, lunas: lunas, MISI_GRATIS: MISI_GRATIS,
+    alamatMisi: alamatMisi, ajakanBeli: tampilkanAjakanBeli, konfeti: konfeti,
+    catatanMisi: function (no, d) { return progres.misi[idMisi(no, d)] || null; }
+  };
   document.addEventListener('DOMContentLoaded', mulai);
 })();
