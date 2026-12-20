@@ -11,10 +11,13 @@
   <link rel="apple-touch-icon" href="aset/ikon/ikon-192.png">
   <link rel="stylesheet" href="css/warna.css">
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/tampilan.css">
   <!-- Editor blok: Blockly (Apache-2.0), versi dikunci -->
   <script src="https://cdn.jsdelivr.net/npm/blockly@12.1.0/blockly_compressed.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/blockly@12.1.0/msg/id.js"></script>
   <script src="js/pengaturan.js"></script>
+  <script src="js/ikon.js"></script>
+  <script src="js/latar.js"></script>
   <script src="js/misi-dunia1.js"></script>
   <script src="js/misi-dunia2.js"></script>
   <script src="js/blok.js"></script>
@@ -35,59 +38,75 @@
 
   <!-- ================= BERANDA ================= -->
   <section id="layar-beranda" class="layar">
-    <button class="tombol-suara tombol-ikon pojok-kanan" aria-label="Matikan suara">🔊</button>
+    <div id="latar-beranda" class="latar" aria-hidden="true"></div>
+    <header class="hud-beranda">
+      <span class="pil"><i data-ik="bintang"></i> <b data-bintang-total>0</b></span>
+      <span class="pil"><i class="koin-ikon"></i> <b data-koin>0</b></span>
+      <button id="buka-setelan" class="tombol-ikon" type="button" aria-label="Pengaturan suara"><i data-ik="setelan"></i></button>
+      <button class="tombol-suara tombol-ikon" aria-label="Matikan suara"></button>
+    </header>
     <div class="beranda-isi">
-      <img class="logo" src="aset/logo/logo-a-piko.svg" alt="KidiKode">
-      <img class="piko-besar" src="aset/maskot/piko-semangat.svg" alt="Piko si robot">
-      <p class="sambutan">Halo! Aku <b>Piko</b>, si robot. Bantu aku menyalakan Mercusuar Logika di seluruh Nusantara, yuk!</p>
-      <div class="pilih-kat" role="radiogroup" aria-label="Pilih kelompok umur">
-        <button class="kartu-kat" data-kat="dasar" role="radio"><b>Dasar</b><span>5–8 tahun</span><small>Blok bergambar</small></button>
-        <button class="kartu-kat" data-kat="menengah" role="radio"><b>Menengah</b><span>9–11 tahun</span><small>Ulangi &amp; kondisi</small></button>
-        <button class="kartu-kat" data-kat="atas" role="radio"><b>Atas</b><span>12–14 tahun</span><small>Variabel &amp; kode</small></button>
-      </div>
-      <button id="tombol-main" class="tombol tombol-besar">Ayo Main ▶</button>
-      <a id="kartu-liburan" class="kartu-liburan" href="#/tantangan">
-        <span id="liburan-stiker" class="liburan-stiker" aria-hidden="true"></span>
-        <span class="liburan-teks"><b>Tantangan Liburan</b><span id="liburan-status">14 hari, satu misi sehari</span></span>
-        <span class="liburan-panah" aria-hidden="true">▶</span>
-      </a>
-      <a id="tautan-ortu" class="tautan-ortu" href="#/ortu">👪 Laporan untuk orang tua</a>
-      <div class="kenalan">
-        <h2>Kenalan, yuk!</h2>
-        <div class="kenalan-daftar">
-          <figure class="tokoh"><img src="aset/maskot/piko-senang.svg" alt=""><figcaption><b>Piko</b><span>Robot kecil yang kamu program</span></figcaption></figure>
-          <figure class="tokoh"><img src="aset/maskot/cilo-kancil.svg" alt=""><figcaption><b>Cilo</b><span>Si kancil dari Pulau Jawa</span></figcaption></figure>
-          <figure class="tokoh"><img src="aset/maskot/gabo-orangutan.svg" alt=""><figcaption><b>Gabo</b><span>Si orangutan dari Pulau Sumatra</span></figcaption></figure>
+      <div class="beranda-tokoh">
+        <img class="logo" src="aset/logo/logo-a-piko.svg" alt="KidiKode">
+        <p class="sambutan">Bantu <b>Piko</b> menyalakan Mercusuar Logika di seluruh Nusantara!</p>
+        <div class="pulau-piko">
+          <svg viewBox="0 0 320 110" aria-hidden="true"><ellipse cx="160" cy="66" rx="158" ry="40" fill="#fff" opacity=".35"/><path d="M14 48h292q-6 52-146 56Q20 100 14 48z" fill="#C98F55"/><ellipse cx="160" cy="48" rx="146" ry="36" fill="#F3DDA6"/><ellipse cx="160" cy="42" rx="132" ry="30" fill="#4DB55F"/><ellipse cx="160" cy="38" rx="126" ry="26" fill="#86D867"/></svg>
+          <img class="piko-besar" src="aset/maskot/piko-semangat.svg" alt="Piko si robot">
+          <img class="cilo-kecil" src="aset/maskot/cilo-kancil.svg" alt="">
+          <img class="gabo-kecil" src="aset/maskot/gabo-orangutan.svg" alt="">
         </div>
-      </div>      <label class="pilih-suara">Suara Piko: <select id="pilih-suara"></select> <button id="coba-suara" class="tombol tombol-kedua tombol-kecil" type="button">Coba</button></label>
-      <p id="saran-edge" class="info-kecil" hidden>Untuk suara yang lebih alami, buka KidiKode di Microsoft Edge.</p>
-      <p class="info-kecil">Koin: <b data-koin>0</b> · Bintang: <b data-bintang-total>0</b></p>
+      </div>
+      <div class="beranda-menu">
+        <div class="pilih-kat" role="radiogroup" aria-label="Pilih kelompok umur">
+          <button class="kartu-kat" data-kat="dasar" role="radio"><b>Dasar</b><span>5–8 tahun</span></button>
+          <button class="kartu-kat" data-kat="menengah" role="radio"><b>Menengah</b><span>9–11 tahun</span></button>
+          <button class="kartu-kat" data-kat="atas" role="radio"><b>Atas</b><span>12–14 tahun</span></button>
+        </div>
+        <button id="tombol-main" class="tombol tombol-besar tombol-utama"><span>Ayo Main <i data-ik="main"></i></span><small id="main-dunia"></small></button>
+        <div class="beranda-kartu">
+          <a id="kartu-liburan" class="kartu-menu kartu-liburan" href="#/tantangan">
+            <span id="liburan-stiker" class="liburan-stiker" aria-hidden="true"></span>
+            <span><b>Tantangan Liburan</b><small id="liburan-status">14 hari, satu misi sehari</small></span>
+          </a>
+          <a id="tautan-ortu" class="kartu-menu kartu-ortu" href="#/ortu">
+            <span class="kartu-ikon"><i data-ik="keluarga"></i></span>
+            <span><b>Laporan</b><small>Untuk orang tua</small></span>
+          </a>
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- ================= PETA DUNIA 1 ================= -->
   <section id="layar-peta" class="layar" hidden>
     <header class="bilah">
-      <a class="tombol-nav" href="#/" aria-label="Kembali ke beranda"><span>🏠</span> Beranda</a>
+      <a class="tombol-nav" href="#/" aria-label="Kembali ke beranda"><i data-ik="rumah"></i> <span>Beranda</span></a>
       <div class="bilah-judul">
         <h1 id="peta-judul">Dunia 1 · Pulau Jawa</h1>
         <p id="peta-subjudul">Urutan langkah bersama Cilo si Kancil</p>
       </div>
-      <div class="dompet"><span>⭐ <b data-bintang-dunia>0</b>/<b data-bintang-maks>30</b></span><span><i class="koin-ikon"></i> <b data-koin>0</b></span></div>
-      <button class="tombol-suara tombol-ikon" aria-label="Matikan suara">🔊</button>
+      <div class="dompet"><span><i data-ik="bintang"></i> <b data-bintang-dunia>0</b>/<b data-bintang-maks>30</b></span><span><i class="koin-ikon"></i> <b data-koin>0</b></span></div>
+      <button class="tombol-suara tombol-ikon" aria-label="Matikan suara"></button>
     </header>
     <nav id="pilih-dunia" class="pilih-dunia" aria-label="Pilih dunia"></nav>
+    <div class="awan-peta" aria-hidden="true"><b></b><b></b><b></b></div>
     <div class="peta-wadah">
       <div class="peta">
         <svg class="peta-latar" viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <linearGradient id="gLaut" x1="0" y1="0" x2="0" y2="1"><stop id="laut-atas" offset="0" stop-color="#5FD3DB"/><stop id="laut-bawah" offset="1" stop-color="#3BB0C9"/></linearGradient>
           </defs>
-          <rect width="1000" height="520" fill="url(#gLaut)"/>
-          <path id="pulau-pasir" d="" fill="#F6E3B4"/>
-          <path id="pulau-darat" d="" fill="#7CC65A"/>
+          <rect width="1000" height="520" fill="none"/>
+          <g class="busa"><path data-pulau="busa" d=""/></g>
+          <g id="peta-laut"></g>
+          <g transform="translate(0 16)"><path data-pulau="tebing" d=""/></g>
+          <path id="pulau-pasir" data-pulau="pasir" d=""/>
+          <g transform="translate(0 5)"><path data-pulau="tepi" d=""/></g>
+          <path id="pulau-darat" data-pulau="darat" d=""/>
+          <path id="peta-jalur-dasar" d="" class="jalur-dasar"/>
+          <path id="peta-jalur" d="" class="jalur"/>
           <g id="peta-hiasan"></g>
-          <path id="peta-jalur" d="" fill="none" stroke="#FFF7E8" stroke-width="14" stroke-linecap="round" stroke-dasharray="2 22"/>
+          <g id="peta-benda"></g>
         </svg>
         <div id="peta-titik"></div>
         <figure id="peta-sahabat" class="peta-cilo"><img id="peta-sahabat-gambar" src="aset/maskot/cilo-kancil.svg" alt=""><figcaption id="peta-sahabat-nama">Cilo si Kancil</figcaption></figure>
@@ -98,9 +117,9 @@
   <!-- ================= TANTANGAN LIBURAN ================= -->
   <section id="layar-tantangan" class="layar layar-gulir" hidden>
     <header class="bilah">
-      <a class="tombol-nav" href="#/" aria-label="Kembali ke beranda"><span>🏠</span> Beranda</a>
+      <a class="tombol-nav" href="#/" aria-label="Kembali ke beranda"><i data-ik="rumah"></i> <span>Beranda</span></a>
       <div class="bilah-judul"><h1>Tantangan Liburan</h1><p>14 hari, satu misi baru setiap hari</p></div>
-      <button class="tombol-suara tombol-ikon" aria-label="Matikan suara">🔊</button>
+      <button class="tombol-suara tombol-ikon" aria-label="Matikan suara"></button>
     </header>
     <div id="isi-tantangan" class="isi-halaman"></div>
   </section>
@@ -108,7 +127,7 @@
   <!-- ================= LAPORAN ORANG TUA ================= -->
   <section id="layar-ortu" class="layar layar-gulir" hidden>
     <header class="bilah">
-      <a class="tombol-nav" href="#/" aria-label="Kembali ke beranda"><span>🏠</span> Beranda</a>
+      <a class="tombol-nav" href="#/" aria-label="Kembali ke beranda"><i data-ik="rumah"></i> <span>Beranda</span></a>
       <div class="bilah-judul"><h1>Laporan Orang Tua</h1><p>Perkembangan belajar di perangkat ini</p></div>
     </header>
     <div id="isi-ortu" class="isi-halaman"></div>
@@ -117,15 +136,15 @@
   <!-- ================= LAYAR MISI ================= -->
   <section id="layar-misi" class="layar" hidden>
     <header class="bilah">
-      <a id="tautan-peta" class="tombol-nav" href="#/peta" aria-label="Kembali ke peta"><span>←</span> Peta</a>
-      <a class="tombol-nav" href="#/" aria-label="Kembali ke beranda"><span>🏠</span> Beranda</a>
+      <a id="tautan-peta" class="tombol-nav" href="#/peta" aria-label="Kembali ke peta"><i data-ik="kembali"></i> <span>Peta</span></a>
+      <a class="tombol-nav" href="#/" aria-label="Kembali ke beranda"><i data-ik="rumah"></i> <span>Beranda</span></a>
       <div class="bilah-judul">
         <h1 id="judul-misi">Misi</h1>
         <p id="jenis-misi"></p>
       </div>
-      <button id="tombol-dengar" class="tombol-ikon" aria-label="Dengar lagi">👂</button>
-      <button class="tombol-suara tombol-ikon" aria-label="Matikan suara">🔊</button>
+      <button class="tombol-suara tombol-ikon" aria-label="Matikan suara"></button>
     </header>
+    <div id="latar-misi" class="latar" aria-hidden="true"></div>
     <main class="misi-isi">
       <div class="kolom-panggung">
         <button id="nilai-misi" class="nilai-misi" type="button">
@@ -134,14 +153,15 @@
           <span id="nilai-pip" class="nilai-pip" aria-hidden="true"></span>
           <b id="nilai-angka" aria-hidden="true"></b>
         </button>
-        <button id="tujuan" class="tujuan" aria-label="Dengar tujuan misi"><span class="tujuan-label">Tujuan</span> <span id="tujuan-teks"></span></button>
+        <button id="tujuan" class="tujuan" aria-label="Dengar tujuan misi"><span class="tujuan-label">Tujuan</span> <span id="tujuan-teks"></span> <i data-ik="suara"></i></button>
         <div class="panggung-wadah">
           <div id="panggung"></div>
           <div id="gelembung" class="gelembung" hidden></div>
         </div>
         <div class="kendali">
-          <button id="tombol-jalankan" class="tombol tombol-jalankan">▶ Jalankan</button>
-          <button id="tombol-ulang" class="tombol tombol-ulang" aria-label="Kembalikan Piko ke awal">↺</button>
+          <button id="tombol-jalankan" class="tombol tombol-jalankan"><i data-ik="main"></i> Jalankan</button>
+          <button id="tombol-ulang" class="tombol tombol-ulang" aria-label="Kembalikan Piko ke awal"><i data-ik="ulang"></i></button>
+          <button id="tombol-besarkan" class="tombol tombol-kedua tombol-besarkan" type="button"><i data-ik="perbesar"></i> Perbesar</button>
         </div>
         <label class="lambat"><input type="checkbox" id="lambat"> Pelan-pelan</label>
       </div>
@@ -151,11 +171,10 @@
           <div id="hp-laci" class="hp-laci" aria-label="Pilihan blok"></div>
           <ol id="hp-program" class="hp-program" aria-label="Langkah Piko"></ol>
         </div>
-        <button id="tombol-hapus" class="tombol tombol-hapus" aria-label="Hapus blok terakhir">⌫ Hapus</button>
+        <button id="tombol-hapus" class="tombol tombol-hapus" aria-label="Hapus blok terakhir"><i data-ik="hapus"></i> Hapus</button>
         <p class="saran-ketuk">Ketuk blok untuk menambah</p>
         <p class="saran-lanjut">Ketuk blok untuk menambah. Blok masuk ke dalam blok bergaris kuning. Ketuk Mulai untuk kembali ke urutan utama.</p>
-        <button id="tombol-kode" class="tombol tombol-kode" type="button" hidden>&lt;/&gt; Lihat kode</button>
-        <button id="tombol-besarkan" class="tombol tombol-besarkan" type="button" aria-label="Perbesar area blok">⤢ Perbesar</button>
+        <button id="tombol-kode" class="tombol tombol-kode" type="button" hidden><i data-ik="kode"></i> Lihat kode</button>
         <div id="kode-panel" class="kode-panel" hidden><div class="kode-judul">Programmu dalam bahasa Python</div><pre id="kode-teks"></pre></div>
       </div>
     </main>
@@ -169,7 +188,7 @@
       <p id="cerita-teks" class="cerita-teks"></p>
       <p class="cerita-tujuan"><span class="tujuan-label">Tujuan</span> <span id="cerita-tujuan"></span></p>
       <div id="cerita-blok-baru" class="blok-baru"></div>
-      <button id="tombol-ayo" class="tombol tombol-besar">Ayo! ▶</button>
+      <button id="tombol-ayo" class="tombol tombol-besar">Ayo! <i data-ik="main"></i></button>
     </div>
   </div>
 
@@ -182,12 +201,21 @@
       <p id="menang-teks" class="cerita-teks"></p>
       <p id="menang-koin" class="koin-baru"></p>
       <a id="menang-stiker" class="menang-stiker" href="#/tantangan" hidden></a>
-      <button id="tombol-lanjut" class="tombol tombol-besar tombol-berikutnya">Misi berikutnya ▶</button>
+      <button id="tombol-lanjut" class="tombol tombol-besar tombol-berikutnya">Misi berikutnya <i data-ik="main"></i></button>
       <div class="baris-tombol baris-kecil">
-        <button id="tombol-ulangi-misi" class="tombol tombol-kedua tombol-kecil">↺ Ulangi</button>
-        <button id="tombol-ke-peta" class="tombol tombol-kedua tombol-kecil">Peta</button>
-        <button id="tombol-ke-beranda" class="tombol tombol-kedua tombol-kecil">🏠 Beranda</button>
+        <button id="tombol-ulangi-misi" class="tombol tombol-kedua tombol-kecil"><i data-ik="ulang"></i> Ulangi</button>
+        <button id="tombol-ke-peta" class="tombol tombol-kedua tombol-kecil"><i data-ik="peta"></i> Peta</button>
+        <button id="tombol-ke-beranda" class="tombol tombol-kedua tombol-kecil"><i data-ik="rumah"></i> Beranda</button>
       </div>
+    </div>
+  </div>
+
+  <div id="dialog-setelan" class="dialog" hidden>
+    <div class="kartu-dialog">
+      <h2>Suara Piko</h2>
+      <label class="pilih-suara">Pilih suara <select id="pilih-suara"></select></label>
+      <p id="saran-edge" class="info-kecil" hidden>Untuk suara yang lebih alami, buka KidiKode di Microsoft Edge.</p>
+      <div class="baris-tombol"><button id="coba-suara" class="tombol tombol-kedua" type="button"><i data-ik="suara"></i> Coba</button><button id="tutup-setelan" class="tombol" type="button">Selesai</button></div>
     </div>
   </div>
 

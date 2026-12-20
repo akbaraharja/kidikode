@@ -111,7 +111,7 @@ window.KK = window.KK || {};
   KK.NAMA_BLOK = {
     kk_kanan: 'panah kanan', kk_kiri: 'panah kiri', kk_atas: 'panah atas', kk_bawah: 'panah bawah',
     kk_maju: 'maju', kk_belok_kiri: 'belok kiri', kk_belok_kanan: 'belok kanan',
-    kk_ambil: 'tangan (ambil)', kk_kuas: 'kuas',
+    kk_ambil: 'ambil', kk_kuas: 'kuas',
     kk_kartu_gelas: 'ambil gelas', kk_kartu_teh: 'masukkan teh', kk_kartu_air: 'tuang air', kk_kartu_aduk: 'aduk'
   };
 
@@ -129,10 +129,10 @@ window.KK = window.KK || {};
       base: Blockly.Themes.Classic,
       fontStyle: { family: 'Nunito, system-ui, sans-serif', weight: '800', size: 13 },
       componentStyles: {
-        workspaceBackgroundColour: '#FFF7E8',
-        flyoutBackgroundColour: '#FCE9C2',
+        workspaceBackgroundColour: '#FFFFFF',
+        flyoutBackgroundColour: '#E9F4F6',
         flyoutOpacity: 1,
-        scrollbarColour: '#D9C49A',
+        scrollbarColour: '#B9CDD4',
         scrollbarOpacity: 0.6,
         insertionMarkerColour: '#1D2A4D',
         insertionMarkerOpacity: 0.3

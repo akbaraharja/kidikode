@@ -1,9 +1,9 @@
 /* KidiKode — service worker: aplikasi tetap bisa dibuka tanpa internet setelah kunjungan pertama. */
-const VERSI = 'kidikode-v12';
+const VERSI = 'kidikode-v13';
 const INTI = [
   './', 'index.html', 'manifest.webmanifest',
-  'css/warna.css', 'css/app.css',
-  'js/pengaturan.js', 'js/misi-dunia1.js', 'js/misi-dunia2.js', 'js/blok.js', 'js/suara.js', 'js/mesin.js', 'js/panggung.js', 'js/app.js', 'js/liburan.js', 'js/laporan.js',
+  'css/warna.css', 'css/app.css', 'css/tampilan.css',
+  'js/pengaturan.js', 'js/ikon.js', 'js/latar.js', 'js/misi-dunia1.js', 'js/misi-dunia2.js', 'js/blok.js', 'js/suara.js', 'js/mesin.js', 'js/panggung.js', 'js/app.js', 'js/liburan.js', 'js/laporan.js',
   'js/mesin2.js', 'js/blok2.js', 'js/misi-menengah1.js', 'js/misi-menengah2.js', 'js/misi-atas1.js', 'js/misi-atas2.js',
   'aset/logo/logo-a-piko.svg', 'aset/ikon/ikon-192.png', 'aset/ikon/ikon-512.png', 'aset/ikon/ikon-512.svg',
   'aset/maskot/piko-netral.svg', 'aset/maskot/piko-senang.svg', 'aset/maskot/piko-bingung.svg',

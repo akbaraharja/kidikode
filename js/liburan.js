@@ -96,15 +96,15 @@ KK.Liburan = (function () {
         '<label for="nama-anak">Namamu untuk sertifikat (boleh diisi nanti)</label>' +
         '<input id="nama-anak" class="isian" type="text" maxlength="24" autocomplete="off" placeholder="Nama panggilan">' +
         '<p class="info-kecil">Nama hanya disimpan di perangkat ini. Kelompok umur: <b>' + k.nama + ' (' + k.umur + ')</b>, bisa diganti di Beranda sebelum mulai.</p>' +
-        '<button class="tombol tombol-besar" type="submit">Mulai tantangan ▶</button></div></form>';
+        '<button class="tombol tombol-besar" type="submit">Mulai tantangan ' + KK.ikon('main') + '</button></div></form>';
     } else if (sudahHariIni(d)) {
       atas = '<div class="kartu-halaman kartu-ajak"><img src="aset/maskot/piko-senang.svg" alt=""><div><h2>Stiker hari ini sudah kamu dapat!</h2><p>Tinggal ' + (HARI - d.stiker.length) + ' stiker lagi. Sampai jumpa besok, ya!</p></div></div>';
     } else if (tertahanBayar(d)) {
-      atas = '<div class="kartu-halaman kartu-ajak"><img src="aset/maskot/piko-semangat.svg" alt=""><div><h2>Hebat, sudah ' + d.stiker.length + ' stiker!</h2><p>Hari berikutnya ada di versi lengkap. Stikermu tetap tersimpan.</p><button id="buka-lengkap" class="tombol" type="button">Minta Ayah atau Ibu ▶</button></div></div>';
+      atas = '<div class="kartu-halaman kartu-ajak"><img src="aset/maskot/piko-semangat.svg" alt=""><div><h2>Hebat, sudah ' + d.stiker.length + ' stiker!</h2><p>Hari berikutnya ada di versi lengkap. Stikermu tetap tersimpan.</p><button id="buka-lengkap" class="tombol" type="button">Minta Ayah atau Ibu</button></div></div>';
     } else {
       const h = misiHariIni(d);
       atas = '<div class="kartu-halaman kartu-ajak"><img src="aset/maskot/piko-semangat.svg" alt=""><div><p class="label-baru">Misi hari ke-' + (d.stiker.length + 1) + '</p><h2>' + aman(h.misi.judul) + '</h2><p>' + aman(h.misi.tujuanTeks) + '</p>' +
-        '<a class="tombol tombol-besar" href="' + KK.app.alamatMisi(h.misi.no, h.dunia) + '">Main sekarang ▶</a></div></div>';
+        '<a class="tombol tombol-besar" href="' + KK.app.alamatMisi(h.misi.no, h.dunia) + '">Main sekarang ' + KK.ikon('main') + '</a></div></div>';
     }
     isi.innerHTML = atas + kalender(d) +
       (KK.app.lunas() ? '' : '<p class="info-kecil tengah">Untuk orang tua: hari 1 sampai 5 gratis, hari 6 sampai 14 memakai misi versi lengkap.</p>');
@@ -190,7 +190,7 @@ KK.Liburan = (function () {
     isi.innerHTML = '<div class="sertifikat-kepala"><h2>Kamu lulus Tantangan Liburan!</h2></div>' +
       '<div id="sertifikat" class="sertifikat"><p>Menyiapkan sertifikat…</p></div>' +
       '<form id="form-nama" class="kartu-halaman form-nama"><label for="nama-anak">Nama di sertifikat</label><div><input id="nama-anak" class="isian" type="text" maxlength="24" autocomplete="off" placeholder="Nama panggilan"><button class="tombol tombol-kedua tombol-kecil" type="submit">Simpan nama</button></div></form>' +
-      '<div class="baris-tombol"><button id="sert-bagi" class="tombol" type="button" disabled>Bagikan ke WhatsApp</button><button id="sert-cetak" class="tombol tombol-kedua" type="button" disabled>🖨 Cetak</button><button id="sert-unduh" class="tombol tombol-kedua" type="button" disabled>Simpan gambar</button></div>' +
+      '<div class="baris-tombol"><button id="sert-bagi" class="tombol" type="button" disabled>' + KK.ikon('bagi') + ' Bagikan ke WhatsApp</button><button id="sert-cetak" class="tombol tombol-kedua" type="button" disabled>' + KK.ikon('cetak') + ' Cetak</button><button id="sert-unduh" class="tombol tombol-kedua" type="button" disabled>' + KK.ikon('unduh') + ' Simpan gambar</button></div>' +
       '<p id="sert-info" class="info-kecil tengah" role="status">Sertifikat memuat nama anak. Bagikan bersama Ayah atau Ibu, ya.</p>' + kalender(d);
     $('#nama-anak').value = d.nama || '';
     $('#form-nama').addEventListener('submit', function (e) {
